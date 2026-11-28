@@ -39,7 +39,7 @@ $maxPicks = $controller->getMaxPicks($pollName);
       <div class="control-group top-spacer_20">
         <div class="controls">
           <input type="checkbox" id="song_write_in"> 
-          <input type="text" disabled="disabled" class="input-xl" id="write_in_value" name="write_in_value">
+          <input type="text" disabled="disabled" class="input-xl" id="write_in_value" name="write_in_value" maxlength="255">
           <div class="form-other">Other (please specify)</div>
         </div>
       </div>

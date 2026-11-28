@@ -190,6 +190,13 @@ class PostgresYearEndPollTest extends TestCase
         $this->poll->recordBallot('auth0|abc', 'songs', ['n1']);
     }
 
+    public function testRecordBallotRejectsOverlongWriteIn(): void
+    {
+        $this->db->expects($this->never())->method('beginTransaction');
+        $this->expectException(\InvalidArgumentException::class);
+        $this->poll->recordBallot('auth0|abc', 'songs', ['n1'], str_repeat('x', PostgresYearEndPoll::MAX_TEXT_LENGTH + 1));
+    }
+
     public function testCategoryWithFewerNomineesThanItsMaxRequiresOnePickPerNominee(): void
     {
         $this->results['FROM year_end_poll_categories'][0]['max_picks'] = '20';
@@ -259,6 +266,21 @@ class PostgresYearEndPollTest extends TestCase
         $this->assertTrue($bound[':entered']);
         $this->assertFalse($bound[':newsletter']);
         $this->assertSame('auth0|abc', $bound[':voter']);
+    }
+
+    public function testAddContestantRejectsOverlongFields(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        try {
+            $this->poll->addContestant([
+                'name' => 'Pat Listener',
+                'email' => 'pat@example.com',
+                'phone' => '555-0100',
+                'hometown' => str_repeat('x', PostgresYearEndPoll::MAX_TEXT_LENGTH + 1),
+            ], 'auth0|abc');
+        } finally {
+            $this->assertSame([], $this->executedMatching('INSERT INTO year_end_poll_contestants'));
+        }
     }
 
     public function testContestDuplicateChecksAreScopedToThePoll(): void

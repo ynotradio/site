@@ -17,6 +17,8 @@ use PDO;
  */
 class PostgresYearEndPoll implements YearEndPoll
 {
+    public const MAX_TEXT_LENGTH = 255;
+
     private PDO $db;
 
     /** @var array<string, mixed>|null|false false until loaded */
@@ -217,7 +219,8 @@ class PostgresYearEndPoll implements YearEndPoll
         $category = $this->category($pollName);
         $votes = array_values(array_unique(array_map('strval', $votes)));
         $writeInValue = trim($writeInValue);
-        $picks = count($votes) + ($writeInValue !== '' ? 1 : 0);
+        $this->assertFits('write-in', $writeInValue);
+        $picks =count($votes) + ($writeInValue !== '' ? 1 : 0);
         $required = $this->getMaxPicks($pollName);
         if ($picks !== $required) {
             throw new \InvalidArgumentException("Expected {$required} picks, got {$picks}");
@@ -337,6 +340,9 @@ class PostgresYearEndPoll implements YearEndPoll
         if (!$poll) {
             throw new \RuntimeException('No Year End Poll to enter');
         }
+        foreach (['name', 'hometown', 'email', 'phone'] as $field) {
+            $this->assertFits($field, trim($contestantData[$field] ?? ''));
+        }
         $stmt = $this->db->prepare("
             INSERT INTO year_end_poll_contestants
                 (poll_id, name, hometown, email, phone, entered_contest, newsletter_opt_in, user_id, updated_at, created_at)
@@ -351,6 +357,13 @@ class PostgresYearEndPoll implements YearEndPoll
         $stmt->bindValue(':newsletter', ($contestantData['newsletter'] ?? '') === 'yes', PDO::PARAM_BOOL);
         $stmt->bindValue(':voter', $ip);
         return $stmt->execute();
+    }
+
+    private function assertFits(string $field, string $value): void
+    {
+        if (strlen($value) > self::MAX_TEXT_LENGTH) {
+            throw new \InvalidArgumentException("The {$field} is longer than " . self::MAX_TEXT_LENGTH . ' bytes');
+        }
     }
 
     private function cpRetired(string $method): void
