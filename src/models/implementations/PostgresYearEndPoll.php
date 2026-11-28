@@ -39,10 +39,12 @@ class PostgresYearEndPoll implements YearEndPoll
     {
         if ($this->poll === false) {
             $stmt = $this->db->prepare("
-                SELECT id, name, status, voting_opens_at, voting_closes_at, intro_html, closed_html
-                FROM year_end_polls
-                WHERE status IN ('open', 'closed')
-                ORDER BY (status = 'open') DESC, year DESC
+                SELECT p.id, p.name, p.status, p.voting_opens_at, p.voting_closes_at, p.intro_html, p.closed_html,
+                       m.url AS banner_url, m.alt AS banner_alt
+                FROM year_end_polls p
+                LEFT JOIN media m ON m.id = p.banner_image_id
+                WHERE p.status IN ('open', 'closed')
+                ORDER BY (p.status = 'open') DESC, p.year DESC
                 LIMIT 1
             ");
             $stmt->execute();
@@ -95,6 +97,8 @@ class PostgresYearEndPoll implements YearEndPoll
             'closesAt' => $poll['voting_closes_at'],
             'introHtml' => $poll['intro_html'] ?? '',
             'closedHtml' => $poll['closed_html'] ?? '',
+            'bannerUrl' => $poll['banner_url'] ?? '',
+            'bannerAlt' => $poll['banner_alt'] ?? '',
             'votingState' => $this->votingState(),
         ];
     }

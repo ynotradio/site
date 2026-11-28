@@ -102,6 +102,17 @@ class PostgresYearEndPollTest extends TestCase
         $this->assertSame('Year End Poll 2026', $info['name']);
         $this->assertSame('<p>Vote!</p>', $info['introHtml']);
         $this->assertSame('<p>Closed</p>', $info['closedHtml']);
+        $this->assertSame('', $info['bannerUrl']);
+    }
+
+    public function testPollInfoIncludesTheBannerImage(): void
+    {
+        $this->results['FROM year_end_polls'][0]['banner_url'] = 'https://res.cloudinary.com/x/banner.gif';
+        $this->results['FROM year_end_polls'][0]['banner_alt'] = 'Year End Poll 2026';
+
+        $info = $this->poll->getPollInfo();
+        $this->assertSame('https://res.cloudinary.com/x/banner.gif', $info['bannerUrl']);
+        $this->assertSame('Year End Poll 2026', $info['bannerAlt']);
     }
 
     public function testVotingIsOpenInsideTheWindow(): void
