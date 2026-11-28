@@ -14,8 +14,8 @@ use YNotRadio\Lib\Database;
 class YearEndPollFactory
 {
     /**
-     * The legacy /cp screens pass a MySQL connection and read past polls from
-     * MySQL until #933 removes them; everything else reads Payload's Postgres.
+     * Only unit tests still pass a MySQL connection; #933
+     * removes that path. Everything else reads Payload's Postgres.
      */
     public static function create(?\mysqli $db = null): YearEndPoll
     {

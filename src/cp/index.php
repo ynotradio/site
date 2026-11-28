@@ -52,10 +52,9 @@ if (!$_SESSION["logged_in"]) {
               <dd><a href="top11_operations.php">Top 11 @ 11 Operations</a></dd>
               <dd><a href="top11_vote_add.php">Add Top 11 @ 11 Vote</a></dd>
             <dt>Year End Picks & Polls</dt>
-              <dd><a href="year_end_staff_picks_add.php">Add Year End Staff Pick</a></dd>
-              <dd><a href="year_end_staff_picks_view_all.php">View all Year End Staff Picks</a></dd>
-              <dd><a href="year_end_poll_view_all.php">View all Year End Polls</a></dd>
-              <dd><a href="year_end_poll_contestants.php">View all Year End Contestants</a></dd>
+              <dd>Edit in <a href="<?php echo get_payload_collection_url('year-end-staff-picks'); ?>">Payload &rarr; Year End Staff Picks</a></dd>
+              <dd>Edit in <a href="<?php echo get_payload_collection_url('year-end-polls'); ?>">Payload &rarr; Year End Polls</a></dd>
+              <dd>View in <a href="<?php echo get_payload_collection_url('year-end-poll-contestants'); ?>">Payload &rarr; Year End Contestants</a></dd>
          </td>
       </tr>
     </table>

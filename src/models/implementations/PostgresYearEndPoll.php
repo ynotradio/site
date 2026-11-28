@@ -12,9 +12,8 @@ use PDO;
  * sets up in Payload, so nothing about a given year is hardcoded here.
  * The `$ip` parameters on the interface carry the voter's Auth0 user ID.
  *
- * The CP results/contestant screens are not supported: Payload's admin
- * lists votes, write-ins and contestants directly, and FeatureManager
- * keeps /cp on MySQL anyway.
+ * The results/contestant methods are unsupported: Payload's admin lists
+ * votes, write-ins and contestants directly.
  */
 class PostgresYearEndPoll implements YearEndPoll
 {

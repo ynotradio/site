@@ -13,8 +13,8 @@ use YNotRadio\Lib\Database;
 
 class YearEndStaffPickFactory {
     /**
-     * The legacy /cp screens pass a MySQL connection until #933 removes them;
-     * the public page reads Payload's Postgres.
+     * Only unit tests still pass a MySQL connection; #933
+     * removes that path. The public page reads Payload's Postgres.
      */
     public static function create($db = null) {
         if ($db instanceof \mysqli) {
