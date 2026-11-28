@@ -106,12 +106,12 @@ require __DIR__ . '/partials/_header.php';
 
 <div class="row">
   <div class="twelve columns">
-    <h1><?= htmlspecialchars($pollInfo['name']) ?></h1>
-
     <?php if ($pollInfo['bannerUrl'] !== ''): ?>
       <div class="center top-spacer_20 bottom-spacer_20">
         <img src="<?= htmlspecialchars($pollInfo['bannerUrl']) ?>" alt="<?= htmlspecialchars($pollInfo['bannerAlt'] ?: $pollInfo['name']) ?>" style="max-width: 100%">
       </div>
+    <?php else: ?>
+      <h1><?= htmlspecialchars($pollInfo['name']) ?></h1>
     <?php endif; ?>
 
     <?php if ($isPollUpcoming): ?>
