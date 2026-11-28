@@ -31,6 +31,7 @@ import * as migration_20261113_010000_year_end_staff_picks from './20261113_0100
 import * as migration_20261126_000000_year_end_query_preset_collections from './20261126_000000_year_end_query_preset_collections';
 import * as migration_20261126_010000_drop_year_end_category_voting_window from './20261126_010000_drop_year_end_category_voting_window';
 import * as migration_20261127_000000_year_end_staff_picks_orderable from './20261127_000000_year_end_staff_picks_orderable';
+import * as migration_20261128_000000_year_end_staff_picks_drafts from './20261128_000000_year_end_staff_picks_drafts';
 
 export const migrations = [
   {
@@ -197,5 +198,10 @@ export const migrations = [
     up: migration_20261127_000000_year_end_staff_picks_orderable.up,
     down: migration_20261127_000000_year_end_staff_picks_orderable.down,
     name: '20261127_000000_year_end_staff_picks_orderable',
+  },
+  {
+    up: migration_20261128_000000_year_end_staff_picks_drafts.up,
+    down: migration_20261128_000000_year_end_staff_picks_drafts.down,
+    name: '20261128_000000_year_end_staff_picks_drafts',
   },
 ];

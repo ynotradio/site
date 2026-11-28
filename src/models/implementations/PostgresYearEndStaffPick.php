@@ -24,15 +24,16 @@ class PostgresYearEndStaffPick implements YearEndStaffPick
     }
 
     /**
-     * The newest year with picks, skipping a year whose poll is still a draft:
-     * staff enter picks before the poll opens, and listeners see them while
-     * voting to help make their own picks.
+     * The newest year with published picks, skipping a year whose poll is
+     * still a draft: staff enter picks before the poll opens, and listeners
+     * see them while voting to help make their own picks.
      */
     public function getYear(): ?int
     {
         $stmt = $this->db->prepare("
             SELECT MAX(year) AS year FROM year_end_staff_picks
-            WHERE year NOT IN (SELECT year FROM year_end_polls WHERE status = 'draft')
+            WHERE _status = 'published'
+              AND year NOT IN (SELECT year FROM year_end_polls WHERE status = 'draft')
         ");
         $stmt->execute();
         $row = $stmt->fetch();
@@ -49,7 +50,7 @@ class PostgresYearEndStaffPick implements YearEndStaffPick
         $stmt = $this->db->prepare("
             SELECT id, name, show_name, details, mixcloud_urls
             FROM year_end_staff_picks
-            WHERE year = :year
+            WHERE year = :year AND _status = 'published'
             ORDER BY \"_order\", name
         ");
         $stmt->execute([':year' => $year]);
@@ -73,7 +74,7 @@ class PostgresYearEndStaffPick implements YearEndStaffPick
             $items = $this->db->prepare("
                 SELECT _parent_id, artist, title
                 FROM year_end_staff_picks_{$list}
-                WHERE _parent_id IN (SELECT id FROM year_end_staff_picks WHERE year = :year)
+                WHERE _parent_id IN (SELECT id FROM year_end_staff_picks WHERE year = :year AND _status = 'published')
                 ORDER BY _parent_id, _order
             ");
             $items->execute([':year' => $year]);
@@ -86,6 +87,20 @@ class PostgresYearEndStaffPick implements YearEndStaffPick
         }
 
         return array_values($picks);
+    }
+
+    /** @return array{url: string, alt: string}|null The banner of that year's poll */
+    public function getBanner(int $year): ?array
+    {
+        $stmt = $this->db->prepare("
+            SELECT m.url, m.alt
+            FROM year_end_polls p JOIN media m ON m.id = p.banner_image_id
+            WHERE p.year = :year AND p.status <> 'draft'
+            ORDER BY p.id DESC LIMIT 1
+        ");
+        $stmt->execute([':year' => $year]);
+        $row = $stmt->fetch();
+        return $row ? ['url' => $row['url'], 'alt' => $row['alt'] ?? ''] : null;
     }
 
     private function lines(string $text): array

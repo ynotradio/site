@@ -13,6 +13,24 @@ describe('YearEndStaffPicks', () => {
     expect(field('sortOrder')).toBeUndefined();
   });
 
+  it('lists by drag order so rows can be reordered', () => {
+    expect(YearEndStaffPicks.defaultSort).toBe('_order');
+  });
+
+  it('keeps picks as drafts until published', () => {
+    expect(YearEndStaffPicks.versions).toEqual({ drafts: true });
+  });
+
+  it("lists this year's picks unless the editor filters by year", () => {
+    const baseFilter = YearEndStaffPicks.admin?.baseFilter as (args: unknown) => unknown;
+    const thisYear = { year: { equals: new Date().getFullYear() } };
+    expect(baseFilter({ req: { query: {} } })).toEqual(thisYear);
+    expect(baseFilter({ req: { query: { where: { name: { like: 'Josh' } } } } })).toEqual(thisYear);
+    expect(
+      baseFilter({ req: { query: { where: { or: [{ and: [{ year: { equals: '2025' } }] }] } } } }),
+    ).toBeNull();
+  });
+
   it('requires a year and a name', () => {
     expect(field('year')?.required).toBe(true);
     expect(field('name')?.required).toBe(true);

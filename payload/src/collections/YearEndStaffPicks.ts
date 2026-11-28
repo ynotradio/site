@@ -1,4 +1,4 @@
-import type { CollectionConfig, Field } from 'payload';
+import type { BaseFilter, CollectionConfig, Field } from 'payload';
 import { hasRole } from '../utils/auth';
 import { appendPastedPicks } from './hooks/yearEndStaffPickHooks';
 import { startStaffPicksYear } from '../features/staff-picks-year/startStaffPicksYear';
@@ -43,20 +43,30 @@ const pickList = (name: 'songs' | 'albums', label: string): Field[] => [
   },
 ];
 
+const currentYearUnlessFiltered: BaseFilter = ({ req }) => (JSON.stringify(req.query?.where ?? {}).includes('"year"')
+  ? null
+  : { year: { equals: new Date().getFullYear() } });
+
 export const YearEndStaffPicks: CollectionConfig = {
   slug: 'year-end-staff-picks',
   orderable: true,
+  // Drag-to-reorder only works while the list is sorted by the order column.
+  defaultSort: '_order',
   enableQueryPresets: true,
+  versions: {
+    drafts: true,
+  },
   labels: {
     singular: 'Staff Pick',
     plural: 'Staff Picks',
   },
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'year', 'showName', 'updatedAt'],
+    defaultColumns: ['name', 'year', 'showName', '_status', 'updatedAt'],
     group: 'Polls & Contests',
     description:
-      "Each staff member's favorite songs and albums of the year. A year's picks appear on the Staff Picks page once that year's poll is open; while the poll is a draft the page keeps showing last year's.",
+      "Each staff member's favorite songs and albums of the year. Published picks appear on the Staff Picks page once that year's poll is open; while the poll is a draft the page keeps showing last year's. The list shows this year; filter by Year to see others.",
+    baseFilter: currentYearUnlessFiltered,
     groupBy: true,
     components: {
       beforeList: [

@@ -217,6 +217,7 @@ async function main(): Promise<void> {
           mixcloudUrls: pick.mixcloud_urls,
           songs: list(source.songs),
           albums: list(source.albums),
+          _status: pick._status === 'published' ? 'published' : 'draft',
         },
       });
       created += 1;

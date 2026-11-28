@@ -11,10 +11,12 @@ try {
   $staffPickModel = \YNotRadio\Models\YearEndStaffPickFactory::create();
   $year = $staffPickModel->getYear();
   $staffPicks = $staffPickModel->getAll();
+  $banner = $year ? $staffPickModel->getBanner($year) : null;
 } catch (\Throwable $err) {
   error_log("Staff picks: " . $err->getMessage());
   $year = null;
   $staffPicks = [];
+  $banner = null;
 }
 
 $e = function ($text) {
@@ -23,6 +25,11 @@ $e = function ($text) {
 ?>
 <div class="row">
   <div class="twelve columns content">
+    <?php if ($banner): ?>
+      <div class="center top-spacer_20 bottom-spacer_20">
+        <img src="<?= $e($banner['url']) ?>" alt="<?= $e($banner['alt']) ?>" style="max-width: 100%">
+      </div>
+    <?php endif; ?>
     <h1><?= $year ? $e($year) . ' ' : '' ?>Y-Not Staff Favorites</h1>
     <p><a href="yearendpoll.php">Go back to the Year End Poll</a></p>
 

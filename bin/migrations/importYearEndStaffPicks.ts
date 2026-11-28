@@ -114,6 +114,7 @@ async function main(): Promise<void> {
       mixcloudUrls: pick.mixcloudUrls,
       songs: pick.songs,
       albums: pick.albums,
+      _status: 'published' as const,
     };
     const existing = await payload.find({
       collection: 'year-end-staff-picks',

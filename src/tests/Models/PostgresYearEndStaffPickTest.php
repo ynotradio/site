@@ -87,9 +87,24 @@ class PostgresYearEndStaffPickTest extends TestCase
         $this->model->getYear();
         $sql = preg_replace('/\s+/', ' ', implode("\n", $this->prepared));
         $this->assertStringContainsString(
-            "WHERE year NOT IN (SELECT year FROM year_end_polls WHERE status = 'draft')",
+            "AND year NOT IN (SELECT year FROM year_end_polls WHERE status = 'draft')",
             $sql
         );
+    }
+
+    public function testShowsOnlyPublishedPicks(): void
+    {
+        $this->model->getAll();
+        $sql = preg_replace('/\s+/', ' ', implode("\n", $this->prepared));
+        $this->assertSame(4, substr_count($sql, "_status = 'published'"));
+    }
+
+    public function testBannerComesFromThatYearsPoll(): void
+    {
+        $this->results = ['FROM year_end_polls' => [['url' => 'https://img/banner.gif', 'alt' => 'YEP 2026']]];
+        $this->assertSame(['url' => 'https://img/banner.gif', 'alt' => 'YEP 2026'], $this->model->getBanner(2026));
+        $this->results = [];
+        $this->assertNull($this->model->getBanner(2026));
     }
 
     public function testNoPicksYet(): void
