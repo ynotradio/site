@@ -13,6 +13,8 @@ $env_loader_path = $root_path . '/partials/__env_loader.php';
 require $vendor_path;
 require $env_loader_path;
 
+require_once __DIR__ . '/../lib/YearEndPollPreview.php';
+
 /** See YNotRadio\Lib\YearEndPollPreview. */
 function yep_preview(): bool
 {

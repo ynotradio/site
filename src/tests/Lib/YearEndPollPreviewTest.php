@@ -5,6 +5,8 @@ namespace YNotRadio\Tests\Lib;
 use YNotRadio\Tests\TestCase;
 use YNotRadio\Lib\YearEndPollPreview;
 
+require_once __DIR__ . '/../../lib/YearEndPollPreview.php';
+
 class YearEndPollPreviewTest extends TestCase
 {
     private const SECRET = 'shared-secret';
