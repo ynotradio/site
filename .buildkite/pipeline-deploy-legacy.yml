@@ -11,6 +11,7 @@
 #   DEPLOY_SSH_HOST         — Production server hostname or IP
 #   DEPLOY_SSH_KNOWN_HOSTS  — Known-hosts entry (get with: ssh-keyscan <hostname>)
 #   ENV_PHP_CONTENTS        — Full contents of the production .env file
+#   YEP_PREVIEW_SECRET      — Optional; appended to .env (see deploy-legacy.sh)
 
 steps:
   - label: ":rocket: Deploy Legacy PHP Site"
@@ -35,5 +36,6 @@ steps:
             - "DEPLOY_SSH_HOST"
             - "DEPLOY_SSH_KNOWN_HOSTS"
             - "ENV_PHP_CONTENTS"
+            - "YEP_PREVIEW_SECRET"
     agents:
       queue: "default"
