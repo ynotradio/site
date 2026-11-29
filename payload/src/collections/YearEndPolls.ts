@@ -108,11 +108,40 @@ export const YearEndPolls: CollectionConfig = {
       ],
     },
     {
+      // Virtual: reads year-end-poll-categories.poll, no column stored.
+      name: 'categories',
+      type: 'join',
+      collection: 'year-end-poll-categories',
+      on: 'poll',
+      defaultLimit: 50,
+      admin: {
+        description:
+          "This poll's categories. Open one to add nominees, or add a new category here.",
+        defaultColumns: ['displayName', 'categoryType', 'maxPicks', 'requiredForContest'],
+      },
+    },
+    {
       name: 'bannerImage',
       type: 'upload',
       relationTo: 'media',
       admin: {
         description: 'Optional banner image for the poll',
+      },
+    },
+    {
+      name: 'introHtml',
+      type: 'code',
+      admin: {
+        language: 'html',
+        description: 'Shown above the categories while voting is open (prize, countdown dates).',
+      },
+    },
+    {
+      name: 'closedHtml',
+      type: 'code',
+      admin: {
+        language: 'html',
+        description: 'Shown instead of the ballot once voting closes.',
       },
     },
   ],

@@ -26,6 +26,12 @@ import * as migration_20260405_000000_add_year_end_poll_tables from './20260405_
 import * as migration_20260905_000000_add_editor_events_collection from './20260905_000000_add_editor_events_collection';
 import * as migration_20260922_000000_add_payload_3_90_columns from './20260922_000000_add_payload_3_90_columns';
 import * as migration_20260919_000000_add_pages_content_type from './20260919_000000_add_pages_content_type';
+import * as migration_20261113_000000_year_end_poll_cutover_schema from './20261113_000000_year_end_poll_cutover_schema';
+import * as migration_20261113_010000_year_end_staff_picks from './20261113_010000_year_end_staff_picks';
+import * as migration_20261126_000000_year_end_query_preset_collections from './20261126_000000_year_end_query_preset_collections';
+import * as migration_20261126_010000_drop_year_end_category_voting_window from './20261126_010000_drop_year_end_category_voting_window';
+import * as migration_20261127_000000_year_end_staff_picks_orderable from './20261127_000000_year_end_staff_picks_orderable';
+import * as migration_20261128_000000_year_end_staff_picks_drafts from './20261128_000000_year_end_staff_picks_drafts';
 
 export const migrations = [
   {
@@ -167,5 +173,35 @@ export const migrations = [
     up: migration_20260919_000000_add_pages_content_type.up,
     down: migration_20260919_000000_add_pages_content_type.down,
     name: '20260919_000000_add_pages_content_type',
+  },
+  {
+    up: migration_20261113_000000_year_end_poll_cutover_schema.up,
+    down: migration_20261113_000000_year_end_poll_cutover_schema.down,
+    name: '20261113_000000_year_end_poll_cutover_schema',
+  },
+  {
+    up: migration_20261113_010000_year_end_staff_picks.up,
+    down: migration_20261113_010000_year_end_staff_picks.down,
+    name: '20261113_010000_year_end_staff_picks',
+  },
+  {
+    up: migration_20261126_000000_year_end_query_preset_collections.up,
+    down: migration_20261126_000000_year_end_query_preset_collections.down,
+    name: '20261126_000000_year_end_query_preset_collections',
+  },
+  {
+    up: migration_20261126_010000_drop_year_end_category_voting_window.up,
+    down: migration_20261126_010000_drop_year_end_category_voting_window.down,
+    name: '20261126_010000_drop_year_end_category_voting_window',
+  },
+  {
+    up: migration_20261127_000000_year_end_staff_picks_orderable.up,
+    down: migration_20261127_000000_year_end_staff_picks_orderable.down,
+    name: '20261127_000000_year_end_staff_picks_orderable',
+  },
+  {
+    up: migration_20261128_000000_year_end_staff_picks_drafts.up,
+    down: migration_20261128_000000_year_end_staff_picks_drafts.down,
+    name: '20261128_000000_year_end_staff_picks_drafts',
   },
 ];

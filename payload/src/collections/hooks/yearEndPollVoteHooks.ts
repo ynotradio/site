@@ -3,6 +3,7 @@ import type {
   CollectionAfterDeleteHook,
   CollectionBeforeChangeHook,
 } from 'payload';
+import { UPDATING_VOTE_COUNT } from './yearEndPollCategoryHooks';
 
 /** Matches the `defaultValue` on the `maxPicks` field in YearEndPollCategories. */
 const DEFAULT_MAX_PICKS = 3;
@@ -50,6 +51,27 @@ export const rejectDuplicateVote: CollectionBeforeChangeHook = async ({ data, re
 
   if (existing.totalDocs > 0) {
     throw new Error('You have already voted for this nominee.');
+  }
+
+  return data;
+};
+
+export const rejectUnknownNominee: CollectionBeforeChangeHook = async ({
+  data,
+  req,
+  operation,
+}) => {
+  if (operation !== 'create') return data;
+
+  const categoryId = typeof data.category === 'object' ? data.category?.id : data.category;
+  const categoryDoc = await req.payload.findByID({
+    collection: 'year-end-poll-categories',
+    id: categoryId as string | number,
+  });
+
+  const nominees = (categoryDoc as { nominees?: { id?: string }[] }).nominees ?? [];
+  if (!nominees.some((nominee) => nominee.id === data.nomineeId)) {
+    throw new Error('That nominee is not part of this category.');
   }
 
   return data;
@@ -123,6 +145,7 @@ const adjustNomineeVoteCount = async (
     collection: 'year-end-poll-categories',
     id: categoryId,
     data: { nominees: updatedNominees },
+    context: { [UPDATING_VOTE_COUNT]: true },
   });
 };
 

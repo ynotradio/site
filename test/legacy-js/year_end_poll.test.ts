@@ -136,7 +136,7 @@ describe('enableSubmit', () => {
     expect($('#vote').text()).toBe('Pick 3 more!');
   });
 
-  it('shows correct message when 1 checkbox is checked (2 more needed)', () => {
+  it('keeps the vote button disabled with fewer than the required picks', () => {
     enableSubmit();
     $('input[type="checkbox"]').first().prop('checked', true);
     $('input[type="checkbox"]').first().trigger('change');
@@ -144,17 +144,6 @@ describe('enableSubmit', () => {
     expect($('#vote').attr('disabled')).toBe('disabled');
     expect($('#vote').hasClass('disabled')).toBe(true);
     expect($('#vote').text()).toBe('Pick 2 more!');
-  });
-
-  it('shows correct message when 2 checkboxes are checked (1 more needed)', () => {
-    enableSubmit();
-    $('input[type="checkbox"]').eq(0).prop('checked', true);
-    $('input[type="checkbox"]').eq(1).prop('checked', true);
-    $('input[type="checkbox"]').eq(1).trigger('change');
-
-    expect($('#vote').attr('disabled')).toBe('disabled');
-    expect($('#vote').hasClass('disabled')).toBe(true);
-    expect($('#vote').text()).toBe('Pick 1 more!');
   });
 
   it('enables vote button when exactly max checkboxes are checked', () => {

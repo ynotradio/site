@@ -7,28 +7,28 @@
   <div class="control-group">
     <label class="required">Name</label>
     <div class="control">
-      <input type="text" id="name" name="name" class="input-l" value="">
+      <input type="text" id="name" name="name" class="input-l" maxlength="255" value="">
     </div>
   </div>
   
   <div class="control-group">
     <label class="required">Email Address</label>
     <div class="control">
-      <input type="text" id="email" name="email" class="input-l" value="">
+      <input type="text" id="email" name="email" class="input-l" maxlength="255" value="">
     </div>
   </div>
   
   <div class="control-group">
     <label class="required">Phone #</label>
     <div class="control">
-      <input type="text" id="phone" name="phone" class="input-l" value="">
+      <input type="text" id="phone" name="phone" class="input-l" maxlength="255" value="">
     </div>
   </div>
   
   <div class="control-group">
     <label class="required">Home Town</label>
     <div class="control">
-      <input type="text" id="hometown" name="hometown" class="input-l" value="">
+      <input type="text" id="hometown" name="hometown" class="input-l" maxlength="255" value="">
     </div>
   </div>
   
