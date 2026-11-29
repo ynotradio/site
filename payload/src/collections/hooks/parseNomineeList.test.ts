@@ -52,6 +52,15 @@ describe('parseNomineeList', () => {
     ]);
   });
 
+  it('drops a spreadsheet column of dashes between artist and title', () => {
+    expect(
+      parseNomineeList('Arlo Parks\t–\tAmbiguous Desire\n1\tBeck\t-\tRide Lonesome\n311\t-\tAmber'),
+    ).toEqual(['Arlo Parks - Ambiguous Desire', 'Beck - Ride Lonesome', '311 - Amber']);
+    expect(parseNomineeList('Arlo Parks - - - Ambiguous Desire')).toEqual([
+      'Arlo Parks - Ambiguous Desire',
+    ]);
+  });
+
   it('keeps a band named with a number in a two-column paste', () => {
     expect(parseNomineeList('311\tAmber\nBlink-182\tDammit')).toEqual([
       '311 - Amber',

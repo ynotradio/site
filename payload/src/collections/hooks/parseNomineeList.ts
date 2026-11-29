@@ -23,10 +23,12 @@ const splitCsvLine = (line: string): string[] => {
 const ARTIST_HEADER = /^(artist|band|performer)s?$/i;
 const NAME_HEADER = /^(title|song|track|album|record|name|nominee|movie|film|show|concert)s?$/i;
 const RANK = /^#?\d+[.)]?$/;
+const DASH = /^[-–—]+$/;
 
 const normalizeLine = (line: string): string => line
   .replace(/^\s*(\d+[.)]|[-*•])\s+/, '')
   .replace(/\s+[–—]\s+/g, ' - ')
+  .replace(/(\s+-)+\s+/g, ' - ')
   .replace(/^(.+?)\s+(?:-\s+)?["“](.+)["”]\s*$/, '$1 - $2')
   .replace(/\s+/g, ' ')
   .trim();
@@ -66,7 +68,7 @@ export const parseNomineeList = (text: string): string[] => {
   if (tabbed) {
     return lines
       .map((line) => {
-        const cells = split(line).filter(Boolean);
+        const cells = split(line).filter((cell) => cell && !DASH.test(cell));
         // Only a third column makes a leading number a rank; "311\tAmber" is a band.
         if (cells.length > 2 && RANK.test(cells[0])) cells.shift();
         return normalizeLine(cells.join(' - '));
