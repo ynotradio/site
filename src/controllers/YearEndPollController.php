@@ -22,9 +22,9 @@ class YearEndPollController
      * @param \mysqli $db Database connection
      * @throws \Exception If model creation fails
      */
-    public function __construct(?\mysqli $db = null)
+    public function __construct(?\mysqli $db = null, bool $preview = false)
     {
-        $this->pollModel = YearEndPollFactory::create($db);
+        $this->pollModel = YearEndPollFactory::create($db, $preview);
     }
 
     public function getPollInfo(): ?array

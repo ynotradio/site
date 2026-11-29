@@ -14,6 +14,19 @@ require $vendor_path;
 require $env_loader_path;
 
 /**
+ * Admins logged into /cp turn this on with ?preview=1 (off with ?preview=0) to
+ * see the Year End Poll and staff picks before they're public. It's kept in
+ * the session so it survives the Auth0 login round trip.
+ */
+function yep_preview(): bool
+{
+    if (isset($_GET['preview'])) {
+        $_SESSION['yep_preview'] = $_GET['preview'] === '1';
+    }
+    return !empty($_SESSION['logged_in']) && !empty($_SESSION['yep_preview']);
+}
+
+/**
  * Connect to the database using environment variables
  * 
  * @return mysqli Database connection

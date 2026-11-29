@@ -28,8 +28,10 @@ $voterEmail = $userInfo['email'] ?? '';
 require_once __DIR__ . '/functions/main_fns.php';
 require_once __DIR__ . '/controllers/YearEndPollController.php';
 
+$preview = yep_preview();
+
 try {
-    $controller = new \YNotRadio\Controllers\YearEndPollController();
+    $controller = new \YNotRadio\Controllers\YearEndPollController(null, $preview);
     $pollInfo = $controller->getPollInfo();
 } catch (\Throwable $err) {
     error_log("Year End Poll: " . $err->getMessage());
@@ -106,6 +108,7 @@ require __DIR__ . '/partials/_header.php';
 
 <div class="row">
   <div class="twelve columns">
+    <?php require __DIR__ . '/partials/_yep_preview_notice.php'; ?>
     <?php if ($pollInfo['bannerUrl'] !== ''): ?>
       <div class="center top-spacer_20 bottom-spacer_20">
         <img src="<?= htmlspecialchars($pollInfo['bannerUrl']) ?>" alt="<?= htmlspecialchars($pollInfo['bannerAlt'] ?: $pollInfo['name']) ?>" style="max-width: 100%">

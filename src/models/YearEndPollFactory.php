@@ -17,12 +17,12 @@ class YearEndPollFactory
      * Only unit tests still pass a MySQL connection; #933
      * removes that path. Everything else reads Payload's Postgres.
      */
-    public static function create(?\mysqli $db = null): YearEndPoll
+    public static function create(?\mysqli $db = null, bool $preview = false): YearEndPoll
     {
         if ($db instanceof \mysqli) {
             return new SqlYearEndPoll($db);
         }
 
-        return new PostgresYearEndPoll(Database::getPostgres());
+        return new PostgresYearEndPoll(Database::getPostgres(), $preview);
     }
 }

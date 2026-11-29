@@ -12,6 +12,7 @@ class PostgresYearEndStaffPickTest extends TestCase
     /** @var array<string, array> SQL substring => rows, first match wins */
     private array $results;
     private PostgresYearEndStaffPick $model;
+    private PDO $db;
 
     /** @var string[] */
     private array $prepared = [];
@@ -56,6 +57,7 @@ class PostgresYearEndStaffPickTest extends TestCase
             $stmt->method('fetch')->willReturn($rows[0] ?? false);
             return $stmt;
         });
+        $this->db = $db;
         $this->model = new PostgresYearEndStaffPick($db);
     }
 
@@ -97,6 +99,15 @@ class PostgresYearEndStaffPickTest extends TestCase
         $this->model->getAll();
         $sql = preg_replace('/\s+/', ' ', implode("\n", $this->prepared));
         $this->assertSame(4, substr_count($sql, "_status = 'published'"));
+    }
+
+    public function testAdminPreviewIncludesDraftPicksAndADraftPollsYear(): void
+    {
+        $preview = new PostgresYearEndStaffPick($this->db, true);
+        $preview->getAll();
+        $sql = implode("\n", $this->prepared);
+        $this->assertStringNotContainsString('_status', $sql);
+        $this->assertStringNotContainsString("status = 'draft'", $sql);
     }
 
     public function testBannerComesFromThatYearsPoll(): void

@@ -16,11 +16,11 @@ class YearEndStaffPickFactory {
      * Only unit tests still pass a MySQL connection; #933
      * removes that path. The public page reads Payload's Postgres.
      */
-    public static function create($db = null) {
+    public static function create($db = null, bool $preview = false) {
         if ($db instanceof \mysqli) {
             return new SqlYearEndStaffPick($db);
         }
 
-        return new PostgresYearEndStaffPick(Database::getPostgres());
+        return new PostgresYearEndStaffPick(Database::getPostgres(), $preview);
     }
 }

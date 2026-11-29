@@ -18,9 +18,18 @@ class PostgresYearEndStaffPick implements YearEndStaffPick
 
     private PDO $db;
 
-    public function __construct(PDO $db)
+    /** Admin preview: includes draft picks and a year whose poll is still a draft. */
+    private bool $preview;
+
+    public function __construct(PDO $db, bool $preview = false)
     {
         $this->db = $db;
+        $this->preview = $preview;
+    }
+
+    private function publishedOnly(): string
+    {
+        return $this->preview ? '' : "AND _status = 'published'";
     }
 
     /**
@@ -30,10 +39,11 @@ class PostgresYearEndStaffPick implements YearEndStaffPick
      */
     public function getYear(): ?int
     {
+        $draftPolls = $this->preview ? '' : "AND year NOT IN (SELECT year FROM year_end_polls WHERE status = 'draft')";
         $stmt = $this->db->prepare("
             SELECT MAX(year) AS year FROM year_end_staff_picks
-            WHERE _status = 'published'
-              AND year NOT IN (SELECT year FROM year_end_polls WHERE status = 'draft')
+            WHERE TRUE {$this->publishedOnly()}
+              {$draftPolls}
         ");
         $stmt->execute();
         $row = $stmt->fetch();
@@ -50,7 +60,7 @@ class PostgresYearEndStaffPick implements YearEndStaffPick
         $stmt = $this->db->prepare("
             SELECT id, name, show_name, details, mixcloud_urls
             FROM year_end_staff_picks
-            WHERE year = :year AND _status = 'published'
+            WHERE year = :year {$this->publishedOnly()}
             ORDER BY \"_order\", name
         ");
         $stmt->execute([':year' => $year]);
@@ -74,7 +84,7 @@ class PostgresYearEndStaffPick implements YearEndStaffPick
             $items = $this->db->prepare("
                 SELECT _parent_id, artist, title
                 FROM year_end_staff_picks_{$list}
-                WHERE _parent_id IN (SELECT id FROM year_end_staff_picks WHERE year = :year AND _status = 'published')
+                WHERE _parent_id IN (SELECT id FROM year_end_staff_picks WHERE year = :year {$this->publishedOnly()})
                 ORDER BY _parent_id, _order
             ");
             $items->execute([':year' => $year]);
@@ -95,10 +105,12 @@ class PostgresYearEndStaffPick implements YearEndStaffPick
         $stmt = $this->db->prepare("
             SELECT m.url, m.alt
             FROM year_end_polls p JOIN media m ON m.id = p.banner_image_id
-            WHERE p.year = :year AND p.status <> 'draft'
+            WHERE p.year = :year AND (p.status <> 'draft' OR :preview)
             ORDER BY p.id DESC LIMIT 1
         ");
-        $stmt->execute([':year' => $year]);
+        $stmt->bindValue(':year', $year, PDO::PARAM_INT);
+        $stmt->bindValue(':preview', $this->preview, PDO::PARAM_BOOL);
+        $stmt->execute();
         $row = $stmt->fetch();
         return $row ? ['url' => $row['url'], 'alt' => $row['alt'] ?? ''] : null;
     }
