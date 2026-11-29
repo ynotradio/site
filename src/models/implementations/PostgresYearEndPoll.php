@@ -30,20 +30,25 @@ class PostgresYearEndPoll implements YearEndPoll
     /** @var array<string, array<int, array<string, mixed>>> nominee rows by category slug */
     private array $pollValues = [];
 
-    public function __construct(PDO $db)
+    /** Admin preview: shows a draft poll and treats voting as open. */
+    private bool $preview;
+
+    public function __construct(PDO $db, bool $preview = false)
     {
         $this->db = $db;
+        $this->preview = $preview;
     }
 
     private function poll(): ?array
     {
         if ($this->poll === false) {
+            $statuses = $this->preview ? "'draft', 'open', 'closed'" : "'open', 'closed'";
             $stmt = $this->db->prepare("
                 SELECT p.id, p.name, p.status, p.voting_opens_at, p.voting_closes_at, p.intro_html, p.closed_html,
                        m.url AS banner_url, m.alt AS banner_alt
                 FROM year_end_polls p
                 LEFT JOIN media m ON m.id = p.banner_image_id
-                WHERE p.status IN ('open', 'closed')
+                WHERE p.status IN ({$statuses})
                 ORDER BY (p.status = 'open') DESC, p.year DESC
                 LIMIT 1
             ");
@@ -191,6 +196,9 @@ class PostgresYearEndPoll implements YearEndPoll
     private function votingState(): string
     {
         $poll = $this->poll();
+        if ($poll && $this->preview) {
+            return 'open';
+        }
         if (!$poll || ($poll['status'] ?? '') !== 'open') {
             return 'closed';
         }
@@ -235,6 +243,9 @@ class PostgresYearEndPoll implements YearEndPoll
             if (!in_array($nomineeId, $validIds, true)) {
                 throw new \InvalidArgumentException("Nominee {$nomineeId} is not in {$pollName}");
             }
+        }
+        if ($this->preview) {
+            return true;
         }
 
         $this->db->beginTransaction();
@@ -346,6 +357,9 @@ class PostgresYearEndPoll implements YearEndPoll
         }
         foreach (['name', 'hometown', 'email', 'phone'] as $field) {
             $this->assertFits($field, trim($contestantData[$field] ?? ''));
+        }
+        if ($this->preview) {
+            return true;
         }
         $stmt = $this->db->prepare("
             INSERT INTO year_end_poll_contestants

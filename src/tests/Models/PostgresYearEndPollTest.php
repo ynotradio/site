@@ -152,6 +152,36 @@ class PostgresYearEndPollTest extends TestCase
         $this->assertSame([], $this->poll->getPollNames());
     }
 
+    public function testOnlyAdminPreviewSeesADraftPoll(): void
+    {
+        $this->poll->getPollInfo();
+        $this->assertStringContainsString("IN ('open', 'closed')", $this->executedMatching('FROM year_end_polls')[0]['sql']);
+
+        $this->executed = [];
+        $this->results['FROM year_end_polls'][0]['status'] = 'draft';
+        $this->results['FROM year_end_polls'][0]['voting_opens_at'] = '2999-01-01 00:00:00+00';
+        $preview = new PostgresYearEndPoll($this->db, true);
+
+        $this->assertSame('open', $preview->getPollInfo()['votingState']);
+        $this->assertStringContainsString("IN ('draft', 'open', 'closed')", $this->executedMatching('FROM year_end_polls')[0]['sql']);
+    }
+
+    public function testAdminPreviewValidatesBallotsAndEntriesWithoutSavingThem(): void
+    {
+        $this->db->expects($this->never())->method('beginTransaction');
+        $preview = new PostgresYearEndPoll($this->db, true);
+
+        $this->assertTrue($preview->recordBallot('auth0|abc', 'songs', ['n1'], 'Kurt Vile - Zoom 97'));
+        $this->assertTrue($preview->addContestant(
+            ['name' => 'Pat', 'email' => 'pat@example.com', 'phone' => '555-0100', 'hometown' => 'Philly'],
+            'auth0|abc'
+        ));
+        $this->assertSame([], $this->executedMatching('INSERT'));
+
+        $this->expectException(\InvalidArgumentException::class);
+        $preview->recordBallot('auth0|abc', 'songs', ['n1']);
+    }
+
     public function testRecordBallotWritesVotesTalliesAndWriteIn(): void
     {
         $this->db->expects($this->once())->method('beginTransaction');

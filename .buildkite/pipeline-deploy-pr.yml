@@ -29,5 +29,6 @@ steps:
             - "DEPLOY_SSH_HOST"
             - "DEPLOY_SSH_KNOWN_HOSTS"
             - "ENV_PHP_CONTENTS"
+            - "YEP_PREVIEW_SECRET"
     agents:
       queue: "default"

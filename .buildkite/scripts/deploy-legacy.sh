@@ -24,6 +24,10 @@ DEPLOY_HOST="$DEPLOY_SSH_HOST"
 
 echo "--- :key: Writing .env.php from secret"
 printf '%s\n' "$ENV_PHP_CONTENTS" > .env.php
+# Its own cluster secret so it can be set without rewriting ENV_PHP_CONTENTS.
+if [[ -n "${YEP_PREVIEW_SECRET:-}" ]]; then
+  printf 'YEP_PREVIEW_SECRET=%s\n' "$YEP_PREVIEW_SECRET" >> .env.php
+fi
 
 echo "--- :composer: Running composer install (no-dev)"
 cd src

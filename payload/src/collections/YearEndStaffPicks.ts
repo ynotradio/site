@@ -2,6 +2,7 @@ import type { BaseFilter, CollectionConfig, Field } from 'payload';
 import { hasRole } from '../utils/auth';
 import { appendPastedPicks } from './hooks/yearEndStaffPickHooks';
 import { startStaffPicksYear } from '../features/staff-picks-year/startStaffPicksYear';
+import { yepPreviewUrl } from '../features/yep-preview/yepPreviewUrl';
 
 const pickList = (name: 'songs' | 'albums', label: string): Field[] => [
   {
@@ -67,6 +68,7 @@ export const YearEndStaffPicks: CollectionConfig = {
     description:
       "Each staff member's favorite songs and albums of the year. Published picks appear on the Staff Picks page once that year's poll is open; while the poll is a draft the page keeps showing last year's. The list shows this year; filter by Year to see others.",
     baseFilter: currentYearUnlessFiltered,
+    preview: yepPreviewUrl(() => '/yearendstaffpicks.php'),
     groupBy: true,
     components: {
       beforeList: [

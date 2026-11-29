@@ -7,8 +7,10 @@ require "functions/main_fns.php";
 require "models/YearEndStaffPickFactory.php";
 require "partials/_header.php";
 
+$preview = yep_preview();
+
 try {
-  $staffPickModel = \YNotRadio\Models\YearEndStaffPickFactory::create();
+  $staffPickModel = \YNotRadio\Models\YearEndStaffPickFactory::create(null, $preview);
   $year = $staffPickModel->getYear();
   $staffPicks = $staffPickModel->getAll();
   $banner = $year ? $staffPickModel->getBanner($year) : null;
@@ -25,6 +27,7 @@ $e = function ($text) {
 ?>
 <div class="row">
   <div class="twelve columns content">
+    <?php require __DIR__ . '/partials/_yep_preview_notice.php'; ?>
     <?php if ($banner): ?>
       <div class="center top-spacer_20 bottom-spacer_20">
         <img src="<?= $e($banner['url']) ?>" alt="<?= $e($banner['alt']) ?>" style="max-width: 100%">

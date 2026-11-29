@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload';
 import { hasRole } from '../utils/auth';
+import { yepPreviewUrl } from '../features/yep-preview/yepPreviewUrl';
 import {
   appendBulkNominees,
   keepVoteCounts,
@@ -47,6 +48,9 @@ export const YearEndPollCategories: CollectionConfig = {
     group: 'Polls & Contests',
     description:
       'Voting categories within a Year End Poll. Each category holds its nominees and tracks vote counts.',
+    preview: yepPreviewUrl(
+      (doc) => `/yearendpoll.php?poll=${encodeURIComponent(String(doc.slug ?? ''))}`,
+    ),
   },
   access: {
     read: () => true,

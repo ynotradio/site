@@ -13,6 +13,14 @@ $env_loader_path = $root_path . '/partials/__env_loader.php';
 require $vendor_path;
 require $env_loader_path;
 
+require_once __DIR__ . '/../lib/YearEndPollPreview.php';
+
+/** See YNotRadio\Lib\YearEndPollPreview. */
+function yep_preview(): bool
+{
+    return \YNotRadio\Lib\YearEndPollPreview::isOn($_SESSION, $_GET, $_ENV['YEP_PREVIEW_SECRET'] ?? '', time());
+}
+
 /**
  * Connect to the database using environment variables
  * 

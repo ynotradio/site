@@ -51,7 +51,8 @@ if [[ "${BUILDKITE_PIPELINE_SLUG:-}" == *"deploy"* ]] || [[ "${BUILDKITE_STEP_KE
   DEPLOY_SSH_KNOWN_HOSTS=$(buildkite-agent secret get DEPLOY_SSH_KNOWN_HOSTS 2>/dev/null || true)
   DEPLOY_SSH_HOST=$(buildkite-agent secret get DEPLOY_SSH_HOST 2>/dev/null || true)
   ENV_PHP_CONTENTS=$(buildkite-agent secret get ENV_PHP_CONTENTS 2>/dev/null || true)
-  export DEPLOY_SSH_KEY DEPLOY_SSH_KNOWN_HOSTS DEPLOY_SSH_HOST ENV_PHP_CONTENTS
+  YEP_PREVIEW_SECRET=$(buildkite-agent secret get YEP_PREVIEW_SECRET 2>/dev/null || true)
+  export DEPLOY_SSH_KEY DEPLOY_SSH_KNOWN_HOSTS DEPLOY_SSH_HOST ENV_PHP_CONTENTS YEP_PREVIEW_SECRET
 fi
 
 # --- E2E environment setup ---
