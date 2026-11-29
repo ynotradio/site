@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload';
 import { hasRole } from '../utils/auth';
+import { yepPreviewUrl } from '../features/yep-preview/yepPreviewUrl';
 
 /**
  * YearEndPolls Collection
@@ -20,6 +21,7 @@ export const YearEndPolls: CollectionConfig = {
     defaultColumns: ['name', 'year', 'status', 'votingOpensAt', 'votingClosesAt', 'updatedAt'],
     group: 'Polls & Contests',
     description: 'Annual Year End Poll configuration. One record per year.',
+    preview: yepPreviewUrl(() => '/yearendpoll.php'),
   },
   access: {
     read: () => true,

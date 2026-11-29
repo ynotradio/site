@@ -13,17 +13,10 @@ $env_loader_path = $root_path . '/partials/__env_loader.php';
 require $vendor_path;
 require $env_loader_path;
 
-/**
- * Admins logged into /cp turn this on with ?preview=1 (off with ?preview=0) to
- * see the Year End Poll and staff picks before they're public. It's kept in
- * the session so it survives the Auth0 login round trip.
- */
+/** See YNotRadio\Lib\YearEndPollPreview. */
 function yep_preview(): bool
 {
-    if (isset($_GET['preview'])) {
-        $_SESSION['yep_preview'] = $_GET['preview'] === '1';
-    }
-    return !empty($_SESSION['logged_in']) && !empty($_SESSION['yep_preview']);
+    return \YNotRadio\Lib\YearEndPollPreview::isOn($_SESSION, $_GET, $_ENV['YEP_PREVIEW_SECRET'] ?? '', time());
 }
 
 /**
