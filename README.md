@@ -37,8 +37,7 @@ If you prefer local development:
   cp .env.example .env.local
   ```
 - The legacy PHP Docker service now gets its local-safe defaults from `docker-compose.yml`, so `yarn test:e2e` can rewrite `.env.local` for Payload/Next.js without breaking `http://localhost:8080`.
-- Replace `/src/db/docker/ynot_db.sql` with the latest copy of the YNotRadio.net MySQL database.
-- Run `docker-compose up` to build the Docker images and run the [Apache, PHP and MySQL](https://docs.bitnami.com/containers/how-to/create-amp-environment-containers/) services
+- Run `docker-compose up` to build the Docker images and run the Apache, PHP and Postgres services. The PHP site reads Payload's Postgres; there is no MySQL.
 - Once the installation is finished, a site will be available for you to visit at: [http://localhost:8080](http://localhost:8080)
 
 ### Docker Tips
@@ -70,9 +69,7 @@ yarn seed:payload  # Sample data for testing
 # → Login credentials are pre-filled in development (just click login)
 
 # Test legacy site
-docker compose up -d
-yarn seed:legacy  # Sample data for testing
-# Or: ./bin/refresh_local.sh for production data
+docker compose up -d  # Reads the same Postgres as Payload
 # → Open http://localhost:8080 and take screenshot
 
 # Run tests
@@ -93,16 +90,6 @@ yarn test:e2e
 ### PHP Linting
 
 - From the root of the project, use `docker run --rm --volume $(pwd):/app vfac/php7compatibility 7.4 ./src -d memory_limit=1G --extensions=php` to see errors in the PHP code.
-
-### Database
-
-#### Local Development
-
-Access PHPMyAdmin in local development by visiting [http://localhost:8181](http://localhost:8181)
-
-#### GitHub Codespaces
-
-In GitHub Codespaces, PHPMyAdmin will be available on the forwarded port (typically port 8181). Click on the "Ports" tab in your Codespaces environment and look for the PHPMyAdmin link.
 
 ## Teardown
 

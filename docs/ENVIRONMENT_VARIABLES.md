@@ -26,21 +26,15 @@ CLOUDINARY_API_SECRET=replace-me
 ## Legacy PHP
 
 ```bash
-DB_HOST=mysql
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=root
-DB_NAME=ynot_site
 POSTGRES_HOST=localhost
 POSTGRES_PORT=5432
 POSTGRES_DATABASE=ynot_payload_dev
 POSTGRES_USER=ynot_postgres_user
 POSTGRES_PASSWORD=dev_postgres_password_not_secret
 POSTGRES_SSL_MODE=disable
-PAYLOAD_ADMIN_SERVER_URL=http://localhost:3000
 ```
 
-`PAYLOAD_ADMIN_SERVER_URL` is used by legacy `/cp/` links. In production it defaults to `https://ynotradio-admin.netlify.app` when unset.
+The PHP site reads only Postgres. `YEP_PREVIEW_SECRET` (shared with Payload) enables signed Preview links for the Year End Poll, staff picks and the Madness sandbox.
 
 ## Docker Behavior
 

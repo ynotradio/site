@@ -1,26 +1,27 @@
 # Project Status - Y-Not Radio Site
 
-**Last Updated:** June 2026
+**Last Updated:** November 2026
 
 ## Current State
 
-The legacy PHP public site remains in production. Most editorial content now lives in Payload CMS backed by PostgreSQL/Neon. The PHP site reads migrated content directly from PostgreSQL where available and still uses legacy MySQL only for areas that have not moved yet.
+The legacy PHP public site remains in production. All editorial content lives in Payload CMS backed by PostgreSQL/Neon, and the PHP site reads only that database. The legacy control panel (`/cp`) and the MySQL code paths are gone (#933).
 
 ## Production Content Sources
 
-| Area                        | Source             | Notes                       |
-| --------------------------- | ------------------ | --------------------------- |
-| Ads                         | Payload/Postgres   | Managed in Payload          |
-| CD of the Week              | Payload/Postgres   | Managed in Payload          |
-| Concerts                    | Payload/Postgres   | Managed in Payload          |
-| DJs                         | Payload/Postgres   | Managed in Payload          |
-| Music records/songs         | Payload/Postgres   | Managed in Payload          |
-| On Demand                   | Payload/Postgres   | Managed in Payload          |
-| Schedule                    | Payload/Postgres   | Managed in Payload          |
-| Stories / custom text       | Payload/Postgres   | Managed as Posts in Payload |
-| Modern Rock Madness         | Payload/Postgres   | Admin tools live in Payload |
-| Top 11                      | Legacy MySQL/admin | Not ready for Payload       |
-| Year End Poll / Staff Picks | Legacy MySQL/admin | Not ready for Payload       |
+| Area                        | Source           | Notes                       |
+| --------------------------- | ---------------- | --------------------------- |
+| Ads                         | Payload/Postgres | Managed in Payload          |
+| CD of the Week              | Payload/Postgres | Managed in Payload          |
+| Concerts                    | Payload/Postgres | Managed in Payload          |
+| DJs                         | Payload/Postgres | Managed in Payload          |
+| Music records/songs         | Payload/Postgres | Managed in Payload          |
+| On Demand                   | Payload/Postgres | Managed in Payload          |
+| Schedule                    | Payload/Postgres | Managed in Payload          |
+| Stories                     | Payload/Postgres | Managed as Posts in Payload |
+| Custom text pages           | Payload/Postgres | Managed as Pages in Payload |
+| Modern Rock Madness         | Payload/Postgres | Admin tools live in Payload |
+| Top 11                      | Payload/Postgres | Managed in Payload          |
+| Year End Poll / Staff Picks | Payload/Postgres | Managed in Payload          |
 
 ## Completed
 
@@ -33,15 +34,12 @@ The legacy PHP public site remains in production. Most editorial content now liv
 
 ## Remaining Work
 
-1. Define and migrate Top 11 data/admin workflows.
-2. Define and migrate Year End Poll and Staff Picks workflows.
-3. Continue simplifying legacy PHP once remaining admin workflows move to Payload.
-4. Build the future public-site redesign when ready.
+1. Move the e2e docker stack and specs off MySQL, then shut down the production MySQL server after a final dump.
+2. Build the future public-site redesign when ready.
 
 ## Current Admin URLs
 
 - Payload admin production app: `https://ynotradio-admin.netlify.app/admin`
-- Legacy control panel: `https://www.ynotradio.net/cp/`
 
 ## Current Validation
 

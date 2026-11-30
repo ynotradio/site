@@ -2,7 +2,12 @@
 
 [← Back to Index](./README.md)
 
-**Status:** Planned · **Last Updated:** July 2026
+**Status:** MySQL retired from the PHP site; PHP itself still serves the public pages · **Last Updated:** November 2026
+
+The precondition below is met. #933 removed `/cp`, the `Sql*` models, `open_db()`
+and the local MySQL container, so the PHP site reads only Payload's Postgres.
+Still on MySQL: the e2e docker stack and the specs that query it, and the
+production MySQL server (shut it down after a final dump).
 
 ---
 

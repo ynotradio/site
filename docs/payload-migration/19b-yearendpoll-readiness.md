@@ -22,8 +22,7 @@ Voting opens **Nov 30, 2026**.
 
 No flag: the poll wasn't live, so `yearendpoll.php` switched outright. Voters
 log in with Auth0 (same as Top 11), and `user_id` replaces legacy IP dedup.
-`/cp` YEP screens pass a MySQL connection and keep reading past polls from
-MySQL until #933 removes them.
+The `/cp` YEP screens and their MySQL models were removed in #933.
 
 ## Remaining before Nov 30
 

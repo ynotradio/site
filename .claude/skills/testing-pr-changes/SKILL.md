@@ -153,8 +153,7 @@ fi
 - [ ] Startup completes in < 3 minutes
 
 ### Phase 4: Database Seeding (Optional but Recommended)
-- [ ] Legacy site: `yarn seed:legacy` (sample data) or `./bin/refresh_local.sh` (production)
-- [ ] Payload: `yarn seed:payload` (sample data based on Y-Not structure)
+- [ ] Payload: `yarn seed:payload` (sample data based on Y-Not structure; the legacy site reads the same Postgres)
 - [ ] Data visible in applications
 
 ### Phase 5: Application Access & Playwright Verification
@@ -175,43 +174,9 @@ fi
 - Screenshots of empty dashboards don't prove functionality
 - Seeded data helps verify relationships, queries, and UI work correctly
 
-### For Legacy PHP/MySQL Site
+### For the Legacy PHP Site
 
-**Quick seed (sample data):** `yarn seed:legacy`
-
-Creates minimal sample data for testing without requiring production database access.
-
-**Production data:** `./bin/refresh_local.sh`
-
-This script:
-1. Pulls latest production database snapshot (`./bin/pull_db.sh`)
-2. Stops containers and removes volumes
-3. Starts fresh containers
-4. Imports production data into MySQL (`./bin/import_db.sh`)
-
-**Usage:**
-```bash
-# Quick seed with sample data (no production DB needed)
-yarn seed:legacy
-
-# Or use production data (requires DB access)
-./bin/refresh_local.sh
-
-# Manual steps if needed:
-./bin/pull_db.sh          # Download latest DB
-./bin/import_db.sh        # Import into running container
-```
-
-**Expected outcome:**
-- Site at http://localhost:8080 shows content (sample or real)
-- PHPMyAdmin at http://localhost:8181 shows populated tables
-- Can browse shows, concerts, DJ profiles, etc.
-
-**Files:**
-- Sample seed: `bin/seed-legacy.sh` (in repo)
-- Production dump: `src/db/docker/ynot_db.sql` (gitignored, requires access)
-- Import script: `bin/import_db.sh`
-- Refresh script: `bin/refresh_local.sh`
+The PHP site reads Payload's Postgres (whatever `src/.env.local` points at; see `docs/ENV_FILE_REFERENCE.md`). There is no MySQL to seed: seed Payload and the site at http://localhost:8080 shows the same data.
 
 ### For Payload CMS
 
@@ -414,9 +379,7 @@ Ask for human assistance when:
 ## Resources
 
 - **Database seeding:**
-  - Payload: `yarn seed:payload` (sample data based on ynot_db.sql structure)
-  - Legacy (sample): `yarn seed:legacy` (quick test data)
-  - Legacy (production): `./bin/refresh_local.sh` (real data, requires access)
+  - `yarn seed:payload` (sample data; the legacy site reads the same Postgres)
 - Local setup: `docs/LOCAL_SETUP_GUIDE.md`
 - Agent examples: `docs/AGENT_VERIFICATION_EXAMPLES.md`
 - Migration context: `docs/payload-migration/README.md`

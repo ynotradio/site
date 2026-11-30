@@ -40,8 +40,7 @@ We are gradually migrating functionality from the legacy `/functions` directory 
 ```php
 // Get an instance of the model
 require_once ("models/DeejayFactory.php");
-$db = open_db();
-$deejayModel = \YNotRadio\Models\DeejayFactory::create($db);
+$deejayModel = \YNotRadio\Models\DeejayFactory::create();
 
 // Use the model
 $deejays = $deejayModel->getAll();
