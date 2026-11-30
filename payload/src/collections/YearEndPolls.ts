@@ -1,7 +1,9 @@
 import type { CollectionConfig } from 'payload';
 import { hasRole } from '../utils/auth';
 import { yepPreviewUrl } from '../features/yep-preview/yepPreviewUrl';
+import { pollEntrants } from '../features/yep-results/pollEntrants';
 import { pollResultsCsv } from '../features/yep-results/pollResultsCsv';
+import { pollResultsData } from '../features/yep-results/pollResultsData';
 
 /**
  * YearEndPolls Collection
@@ -23,6 +25,17 @@ export const YearEndPolls: CollectionConfig = {
     group: 'Polls & Contests',
     description: 'Annual Year End Poll configuration. One record per year.',
     preview: yepPreviewUrl(() => '/yearendpoll.php'),
+    components: {
+      views: {
+        edit: {
+          results: {
+            Component: '/payload/src/features/yep-results/PollResultsTab#PollResultsTab',
+            path: '/results',
+            tab: { label: 'Results', href: '/results' },
+          },
+        },
+      },
+    },
   },
   access: {
     read: () => true,
@@ -124,15 +137,6 @@ export const YearEndPolls: CollectionConfig = {
       },
     },
     {
-      name: 'resultsDownload',
-      type: 'ui',
-      admin: {
-        components: {
-          Field: '/payload/src/features/yep-results/ResultsDownloadField#ResultsDownloadField',
-        },
-      },
-    },
-    {
       name: 'bannerImage',
       type: 'upload',
       relationTo: 'media',
@@ -157,6 +161,10 @@ export const YearEndPolls: CollectionConfig = {
       },
     },
   ],
-  endpoints: [{ path: '/:id/results', method: 'get', handler: pollResultsCsv }],
+  endpoints: [
+    { path: '/:id/results', method: 'get', handler: pollResultsCsv },
+    { path: '/:id/results-data', method: 'get', handler: pollResultsData },
+    { path: '/:id/entrants', method: 'get', handler: pollEntrants },
+  ],
   timestamps: true,
 };
