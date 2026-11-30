@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload';
 import { hasRole } from '../utils/auth';
 import { yepPreviewUrl } from '../features/yep-preview/yepPreviewUrl';
+import { pollResultsCsv } from '../features/yep-results/pollResultsCsv';
 
 /**
  * YearEndPolls Collection
@@ -123,6 +124,15 @@ export const YearEndPolls: CollectionConfig = {
       },
     },
     {
+      name: 'resultsDownload',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '/payload/src/features/yep-results/ResultsDownloadField#ResultsDownloadField',
+        },
+      },
+    },
+    {
       name: 'bannerImage',
       type: 'upload',
       relationTo: 'media',
@@ -147,5 +157,6 @@ export const YearEndPolls: CollectionConfig = {
       },
     },
   ],
+  endpoints: [{ path: '/:id/results', method: 'get', handler: pollResultsCsv }],
   timestamps: true,
 };

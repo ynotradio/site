@@ -40,6 +40,7 @@ import { PostsListHeader as PostsListHeader_bb65c0e3a5c16be042e54d2df483005c } f
 import { AutoHeightCodeField as AutoHeightCodeField_1aa46d6aa32d33d399837a233a01863d } from '../../../payload/src/components/fields/AutoHeightCodeField'
 import { CdOfTheWeekListHeader as CdOfTheWeekListHeader_31d0af9ec142dcd6884466a402746e5a } from '../../../payload/src/features/cd-of-the-week-wizard/CdOfTheWeekListHeader'
 import { InlineDateField as InlineDateField_7e2f7f1c4b0d4a6e8a1f2a8f3d3c10a1 } from '../../../payload/src/components/fields/InlineDateField'
+import { ResultsDownloadField as ResultsDownloadField_44f1be31bf3f0ac799936e8db2a65ba1 } from '../../../payload/src/features/yep-results/ResultsDownloadField'
 import { NomineeImportField as NomineeImportField_85f46253d58e8d351ae0bab8f8ff6bc9 } from '../../../payload/src/components/fields/NomineeImportField'
 import { default as default_7d1975fbeda1d8728647ed16e51beca1 } from '../../../payload/src/components/YearEndNomineeRowLabel'
 import { default as default_244cff71e1030ae9fa3dc69ad5c3fc78 } from '../../../payload/src/components/StaffPickRowLabel'
@@ -114,6 +115,7 @@ export const importMap = {
   "/payload/src/components/fields/AutoHeightCodeField#AutoHeightCodeField": AutoHeightCodeField_1aa46d6aa32d33d399837a233a01863d,
   "/payload/src/features/cd-of-the-week-wizard/CdOfTheWeekListHeader#CdOfTheWeekListHeader": CdOfTheWeekListHeader_31d0af9ec142dcd6884466a402746e5a,
   "/payload/src/components/fields/InlineDateField#InlineDateField": InlineDateField_7e2f7f1c4b0d4a6e8a1f2a8f3d3c10a1,
+  "/payload/src/features/yep-results/ResultsDownloadField#ResultsDownloadField": ResultsDownloadField_44f1be31bf3f0ac799936e8db2a65ba1,
   "/payload/src/components/fields/NomineeImportField#NomineeImportField": NomineeImportField_85f46253d58e8d351ae0bab8f8ff6bc9,
   "/payload/src/components/YearEndNomineeRowLabel#default": default_7d1975fbeda1d8728647ed16e51beca1,
   "/payload/src/components/StaffPickRowLabel#default": default_244cff71e1030ae9fa3dc69ad5c3fc78,
