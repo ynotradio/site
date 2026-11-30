@@ -86,6 +86,117 @@ describe('appendBulkNominees', () => {
     expect(result.nominees).toEqual([{ artist: 8 }]);
   });
 
+  describe('in a concerts category', () => {
+    const findByID = vi.fn();
+    const concertRun = async (bulkNominees: string, originalDoc?: Record<string, unknown>) => {
+      const data: Record<string, unknown> = { categoryType: 'concerts', poll: 2, bulkNominees };
+      if (!originalDoc) data.nominees = [];
+      return (await appendBulkNominees({
+        data,
+        originalDoc,
+        req: { user: null, payload: { find, findByID } } as unknown as HookArgs['req'],
+        operation: 'update',
+        collection: {} as any,
+      } as HookArgs)) as Record<string, unknown>;
+    };
+    const concert = (id: number, artistsText: string) => ({ id, artistsText });
+
+    beforeEach(() => {
+      findByID.mockReset().mockResolvedValue({ id: 2, year: 2026 });
+    });
+
+    it("links the one published concert at that venue in the poll's year and keeps the line as its label", async () => {
+      find.mockResolvedValue({ docs: [concert(4497, 'Beck')] });
+      const result = await concertRun('Beck @ The Met');
+      expect(result.nominees).toEqual([{ concert: 4497, customLabel: 'Beck @ The Met' }]);
+      expect(find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          collection: 'concerts',
+          pagination: false,
+          where: {
+            and: [
+              { 'venue.name': { in: ['The Met'] } },
+              { artistsText: { like: 'Beck' } },
+              { date: { greater_than_equal: '2026-01-01', less_than: '2027-01-01' } },
+              { _status: { equals: 'published' } },
+            ],
+          },
+        }),
+      );
+    });
+
+    it('matches the headliner of a bill and either venue of an "or" line', async () => {
+      find.mockResolvedValue({ docs: [concert(4410, 'Sugar, Wishy')] });
+      const result = await concertRun('Sugar w/ Wishy @ Union Transfer or The Fillmore');
+      expect(result.nominees).toEqual([
+        { concert: 4410, customLabel: 'Sugar w/ Wishy @ Union Transfer or The Fillmore' },
+      ]);
+      expect(find.mock.calls[0][0].where.and[0]).toEqual({
+        'venue.name': { in: ['Union Transfer', 'The Fillmore'] },
+      });
+      expect(find.mock.calls[0][0].where.and[1]).toEqual({ artistsText: { like: 'Sugar' } });
+    });
+
+    it('links an act whose name contains "&" and ignores a parenthetical on the concert', async () => {
+      find.mockResolvedValueOnce({ docs: [concert(4300, 'Peter Hook & The Light')] });
+      find.mockResolvedValueOnce({
+        docs: [concert(4388, 'Band of Horses (Celebrating 20 years of Everything All The Time')],
+      });
+      const result = await concertRun(
+        'Peter Hook & The Light @ Union Transfer\nBand of Horses @ The Fillmore',
+      );
+      expect(result.nominees).toEqual([
+        { concert: 4300, customLabel: 'Peter Hook & The Light @ Union Transfer' },
+        { concert: 4388, customLabel: 'Band of Horses @ The Fillmore' },
+      ]);
+      expect(find.mock.calls[0][0].where.and[1]).toEqual({ artistsText: { like: 'Peter Hook' } });
+    });
+
+    it('leaves a line as a label when the concert is at both of its "or" venues', async () => {
+      find.mockResolvedValue({
+        docs: [concert(4361, 'Lily Allen'), concert(4469, 'Lily Allen')],
+      });
+      const result = await concertRun('Lily Allen @ The Met or Mann Center');
+      expect(result.nominees).toEqual([{ customLabel: 'Lily Allen @ The Met or Mann Center' }]);
+    });
+
+    it('leaves a multi-night run as a label', async () => {
+      find.mockResolvedValue({
+        docs: [concert(4500, 'Geese'), concert(4499, 'Geese')],
+      });
+      const result = await concertRun('Geese @ The Fillmore');
+      expect(result.nominees).toEqual([{ customLabel: 'Geese @ The Fillmore' }]);
+    });
+
+    it('does not link an act whose name only contains the artist', async () => {
+      find.mockResolvedValue({ docs: [concert(7, 'Alex Gaskarth')] });
+      const result = await concertRun('Alex G @ The Fillmore');
+      expect(result.nominees).toEqual([{ customLabel: 'Alex G @ The Fillmore' }]);
+    });
+
+    it('leaves a line without a venue as a label without looking it up', async () => {
+      const result = await concertRun('Sing Us Home Festival');
+      expect(result.nominees).toEqual([{ customLabel: 'Sing Us Home Festival' }]);
+      expect(find).not.toHaveBeenCalled();
+    });
+
+    it('leaves lines as labels when the poll has no year to search', async () => {
+      findByID.mockResolvedValue({ id: 2 });
+      const result = await concertRun('Beck @ The Met');
+      expect(result.nominees).toEqual([{ customLabel: 'Beck @ The Met' }]);
+      expect(find).not.toHaveBeenCalled();
+    });
+
+    it('skips a line already on the list, even if its concert has since been added', async () => {
+      find.mockResolvedValue({ docs: [concert(4497, 'Beck')] });
+      const result = await concertRun('Beck @ The Met', {
+        nominees: [{ customLabel: 'beck @ the met' }],
+      });
+      expect(result.nominees).toEqual([{ customLabel: 'beck @ the met' }]);
+      expect(find).not.toHaveBeenCalled();
+    });
+  });
+
   it('never looks anything up for a custom category', async () => {
     await run({ categoryType: 'custom', nominees: [], bulkNominees: 'The Studio' });
     expect(find).not.toHaveBeenCalled();
