@@ -43,6 +43,7 @@
     "import:yep": "tsx --import ./bin/preload-nextenv-fix.mjs bin/migrations/importYearEndPoll.ts",
     "import:staff-picks": "tsx --import ./bin/preload-nextenv-fix.mjs bin/migrations/importYearEndStaffPicks.ts",
     "copy:yep": "tsx --import ./bin/preload-nextenv-fix.mjs bin/migrations/copyYearEndPoll.ts",
+    "merge:entities": "tsx --import ./bin/preload-nextenv-fix.mjs bin/migrations/mergeDuplicateEntities.ts",
     "import:top11-votes": "tsx --import ./bin/preload-nextenv-fix.mjs bin/migrations/importTop11Votes.ts",
     "seed:payload": "tsx bin/seed-payload.ts",
     "seed:legacy": "./bin/seed-legacy.sh",
