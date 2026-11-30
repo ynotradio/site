@@ -9,8 +9,8 @@ require "partials/_mrm_config.php";
 
 require "functions/main_fns.php";
 
-// Sandbox is restricted to site managers (CP login required)
-// login_check() is called inside _header.php, so we check the session after including it.
+// Restricted to editors, who arrive through Payload's signed Preview link
+// (see YNotRadio\Lib\YearEndPollPreview).
 
 $uri = $_SERVER["HTTP_HOST"];
 $protocol = isset($_SERVER["HTTPS"]) ? 'https' : 'http';
@@ -95,9 +95,8 @@ $userInfo = $auth0->getUser();
 $voter_email_for_body = $userInfo['email'] ?? null;
 require "partials/_header.php";
 
-// Sandbox is restricted to site managers only
-if (!$_SESSION["logged_in"]) {
-    login_prompt($_POST['username'] ?? null, $_POST['remember_me'] ?? null, $_SESSION["error"] ?? null);
+if (!yep_preview()) {
+    echo '<p class="center">The sandbox opens from the Preview button on a tournament in Payload.</p>';
     require "partials/_footer.php";
     exit;
 }

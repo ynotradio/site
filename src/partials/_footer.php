@@ -1,12 +1,6 @@
  <?php
-// Define base_path if not already defined
-if (!isset($base_path)) {
-    $base_path = (strpos($page_file, 'cp/') !== false || dirname($_SERVER['PHP_SELF']) == '/cp') ? "../" : "";
-}
-
 // Try to find the autoload.php file in various locations
 $autoload_paths = [
-    $base_path . 'vendor/autoload.php',
     dirname(__FILE__) . '/../vendor/autoload.php',
     dirname(__FILE__) . '/../../vendor/autoload.php'
 ];
@@ -42,12 +36,6 @@ $userInfo = $auth0->getUser();
     <footer>
     Copyright <?php echo date('Y'); ?> Y-Not Radio
       <br>
-      <?php 
-      // Define base_path if it's not already defined (in case footer is included directly)
-      if (!isset($base_path)) {
-          $base_path = (strpos($page_file, 'cp/') !== false || dirname($_SERVER['PHP_SELF']) == '/cp') ? "../" : "";
-      }
-      ?>
       <a href="/aboutus.php">About Us</a> | <a href="/contact.php">Contact</a>
       <?php
 

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload';
 import { hasRole } from '../utils/auth';
 import { scaffoldTournamentMatches } from './hooks/scaffoldTournamentMatches';
+import { yepPreviewUrl } from '../features/yep-preview/yepPreviewUrl';
 
 export const ModernRockMadnessTournaments: CollectionConfig = {
   slug: 'modern-rock-madness-tournaments',
@@ -20,6 +21,8 @@ export const ModernRockMadnessTournaments: CollectionConfig = {
     group: 'Modern Rock Madness',
     description: 'Annual Modern Rock Madness tournament configuration.',
     groupBy: true,
+    // The sandbox replaced the old control panel login as its gate.
+    preview: yepPreviewUrl(() => '/madness_sandbox.php'),
     components: {
       views: {
         edit: {

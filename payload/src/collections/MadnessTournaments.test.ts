@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { GeneratePreviewURL } from 'payload';
 import { ModernRockMadnessTournaments } from './MadnessTournaments';
 import { scaffoldTournamentMatches } from './hooks/scaffoldTournamentMatches';
 import { flattenRowFields } from './testUtils';
@@ -14,6 +15,16 @@ describe('ModernRockMadnessTournaments', () => {
 
   it('is grouped under Modern Rock Madness', () => {
     expect(ModernRockMadnessTournaments.admin?.group).toBe('Modern Rock Madness');
+  });
+
+  it('previews in the sandbox through a signed link', () => {
+    vi.stubEnv('YEP_PREVIEW_SECRET', 'shared-secret');
+    const preview = ModernRockMadnessTournaments.admin?.preview as GeneratePreviewURL;
+    const url = new URL(String(preview({}, { req: { user: { role: 'editor' } } } as never)));
+    vi.unstubAllEnvs();
+
+    expect(url.pathname).toBe('/madness_sandbox.php');
+    expect(url.searchParams.get('preview')).toMatch(/^\d+\.[0-9a-f]{64}$/);
   });
 
   it('has required fields', () => {
