@@ -331,10 +331,4 @@ class PostgresYearEndPollTest extends TestCase
         $this->assertStringContainsString('LOWER(email)', $check['sql']);
         $this->assertSame([':poll' => 7, ':value' => 'pat@example.com'], $check['params']);
     }
-
-    public function testCpOnlyMethodsPointToPayload(): void
-    {
-        $this->expectException(\LogicException::class);
-        $this->poll->getPollResults('songs');
-    }
 }

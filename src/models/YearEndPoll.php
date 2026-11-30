@@ -130,43 +130,4 @@ interface YearEndPoll
      * @throws \Exception If contestant cannot be added
      */
     public function addContestant(array $contestantData, string $ip): bool;
-    
-    /**
-     * Get all contestants entries
-     * 
-     * @return array List of all contestants
-     */
-    public function getAllContestEntries(): array;
-    
-    /**
-     * Get contestant by ID
-     * 
-     * @param int $contestantId The contestant ID
-     * @return array|null Contestant data or null if not found
-     */
-    public function getContestantById(int $contestantId): ?array;
-    
-    /**
-     * Get song votes for a contestant
-     * 
-     * @param string $ipAddress The contestant's IP address
-     * @return array|null Song votes data or null if not found
-     */
-    public function getContestantSongVotes(string $ipAddress): ?array;
-    
-    /**
-     * Get poll results ordered by votes
-     * 
-     * @param string $pollName The name of the poll
-     * @return array Results with vote counts
-     */
-    public function getPollResults(string $pollName): array;
-    
-    /**
-     * Get all write-ins for a poll
-     * 
-     * @param string $pollName The name of the poll
-     * @return array All write-in entries
-     */
-    public function getWriteInsForPoll(string $pollName): array;
 }

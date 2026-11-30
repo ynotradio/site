@@ -24,7 +24,6 @@
         "classmap": [
             "models/",
             "controllers/",
-            "config/",
             "functions/"
         ]
     },

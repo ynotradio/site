@@ -18,22 +18,13 @@ use YNotRadio\Models\YearEndPoll;
 class YearEndPollControllerTest extends TestCase
 {
     private YearEndPollController $controller;
-    private \mysqli $mockDb;
     private YearEndPoll $mockModel;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->mockDb = $this->createMock(\mysqli::class);
-        
-        $this->controller = new YearEndPollController($this->mockDb);
-        
-        // Get the model via reflection to mock it
-        $reflection = new \ReflectionClass($this->controller);
-        $modelProperty = $reflection->getProperty('pollModel');
-        $modelProperty->setAccessible(true);
         $this->mockModel = $this->createMock(YearEndPoll::class);
-        $modelProperty->setValue($this->controller, $this->mockModel);
+        $this->controller = new YearEndPollController(false, $this->mockModel);
     }
 
     /**

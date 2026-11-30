@@ -78,7 +78,6 @@ function find_current_slot(array $schedule, string $currentTime): string {
 
 function on_air(){
   require_once __DIR__ . '/../models/ScheduleFactory.php';
-  require_once __DIR__ . '/../models/FeatureManager.php';
   
   // Try to get current on-air DJ from schedule
   try {

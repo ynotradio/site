@@ -10,15 +10,6 @@ use PDO;
  * PostgreSQL implementation of the Top11 interface.
  * Reads and writes the top11_contests / top11_votes / top11_write_ins /
  * top11_contestants tables managed by Payload's Top11 collections.
- *
- * Only the methods top11.php and _top11_save.php actually call are fully
- * implemented (getMessage, getAll, getStatus, getAllSongs,
- * hasUserVotedThisWeek, recordUserVote, addContestant, addVote, addWriteIn).
- * The remaining interface methods back the legacy CP admin screens
- * (top11_operations.php, top11_song_*.php, etc.), which Payload's Contest
- * Controls tab (see PR #799) has superseded -- they throw instead of
- * reimplementing CP semantics against Payload's immutable, versioned contest
- * model, which doesn't map cleanly onto free-editable MySQL rows.
  */
 class PostgresTop11 implements Top11
 {
@@ -362,110 +353,5 @@ class PostgresTop11 implements Top11
         $row = $stmt->fetch();
 
         return $row ? $row['week_of'] : 'current';
-    }
-
-    // ─────────────────────────────────────────────────────────────────────
-    // CP-only methods: Payload's Contest Controls tab (PR #799) supersedes
-    // the legacy CP screens that call these. They throw instead of silently
-    // no-op-ing so a flag flip surfaces the retirement clearly rather than
-    // failing quietly.
-    // ─────────────────────────────────────────────────────────────────────
-
-    private function cpRetired(string $method): never
-    {
-        throw new \Exception(
-            "Top11::{$method}() is not available on the Postgres adapter -- "
-                . 'use the Payload admin Contest Controls tab instead of the legacy CP screens.'
-        );
-    }
-
-    /** {@inheritdoc} */
-    public function getById(int $id): ?array
-    {
-        $this->cpRetired('getById');
-    }
-
-    /** {@inheritdoc} */
-    public function toggleStatus(string $currentStatus): bool
-    {
-        $this->cpRetired('toggleStatus');
-    }
-
-    /** {@inheritdoc} */
-    public function update(int $placement, string $artist, string $song, string $note): bool
-    {
-        $this->cpRetired('update');
-    }
-
-    /** {@inheritdoc} */
-    public function updateDate(string $date): bool
-    {
-        $this->cpRetired('updateDate');
-    }
-
-    /** {@inheritdoc} */
-    public function updateMessage(string $message): bool
-    {
-        $this->cpRetired('updateMessage');
-    }
-
-    /** {@inheritdoc} */
-    public function addSong(string $artist, string $song): int
-    {
-        $this->cpRetired('addSong');
-    }
-
-    /** {@inheritdoc} */
-    public function updateSong(int $id, string $artist, string $song): bool
-    {
-        $this->cpRetired('updateSong');
-    }
-
-    /** {@inheritdoc} */
-    public function deleteSong(int $id): bool
-    {
-        $this->cpRetired('deleteSong');
-    }
-
-    /** {@inheritdoc} */
-    public function getSong(int $id): ?array
-    {
-        $this->cpRetired('getSong');
-    }
-
-    /** {@inheritdoc} */
-    public function getAllContestants(): array
-    {
-        $this->cpRetired('getAllContestants');
-    }
-
-    /** {@inheritdoc} */
-    public function getContestantCount(): string
-    {
-        $this->cpRetired('getContestantCount');
-    }
-
-    /** {@inheritdoc} */
-    public function pickWinner(): array
-    {
-        $this->cpRetired('pickWinner');
-    }
-
-    /** {@inheritdoc} */
-    public function getNewsletterSignups(): array
-    {
-        $this->cpRetired('getNewsletterSignups');
-    }
-
-    /** {@inheritdoc} */
-    public function getAllWriteIns(): array
-    {
-        $this->cpRetired('getAllWriteIns');
-    }
-
-    /** {@inheritdoc} */
-    public function reset(): bool
-    {
-        $this->cpRetired('reset');
     }
 }

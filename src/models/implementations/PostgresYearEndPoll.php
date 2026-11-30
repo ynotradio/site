@@ -383,41 +383,4 @@ class PostgresYearEndPoll implements YearEndPoll
             throw new \InvalidArgumentException("The {$field} is longer than " . self::MAX_TEXT_LENGTH . ' bytes');
         }
     }
-
-    private function cpRetired(string $method): void
-    {
-        throw new \LogicException(
-            "PostgresYearEndPoll::{$method} backs the legacy CP; use the Payload admin instead"
-        );
-    }
-
-    public function getAllContestEntries(): array
-    {
-        $this->cpRetired(__FUNCTION__);
-        return [];
-    }
-
-    public function getContestantById(int $contestantId): ?array
-    {
-        $this->cpRetired(__FUNCTION__);
-        return null;
-    }
-
-    public function getContestantSongVotes(string $ipAddress): ?array
-    {
-        $this->cpRetired(__FUNCTION__);
-        return null;
-    }
-
-    public function getPollResults(string $pollName): array
-    {
-        $this->cpRetired(__FUNCTION__);
-        return [];
-    }
-
-    public function getWriteInsForPoll(string $pollName): array
-    {
-        $this->cpRetired(__FUNCTION__);
-        return [];
-    }
 }
