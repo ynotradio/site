@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload';
 import { hasRole, adminOnlyCondition } from '../utils/auth';
 import { generateMusicDisplayName } from './hooks/displayNameHooks';
+import { preventDuplicateSong } from './hooks/songDedup';
 import { normalizeFieldToNoon, validateReleaseDateWhenFeatured } from './hooks/showDateHooks';
 import {
   musicSlugify,
@@ -51,6 +52,7 @@ export const Songs: CollectionConfig = {
       normalizeFieldToNoon('releaseDate'),
       generateMusicSlugBeforeChangeHook,
       generateMusicDisplayName('Song'),
+      preventDuplicateSong,
     ],
   },
   fields: [
