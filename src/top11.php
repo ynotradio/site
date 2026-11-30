@@ -35,8 +35,7 @@ require_once("models/Top11Factory.php");
 require("partials/_header.php");
 
 // Get the Top11 model
-$db = open_db();
-$top11Model = \YNotRadio\Models\Top11Factory::create($db);
+$top11Model = \YNotRadio\Models\Top11Factory::create();
 
 // Helper function to render song checkboxes
 function renderSongCheckboxes($songs) {

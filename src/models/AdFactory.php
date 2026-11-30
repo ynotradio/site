@@ -10,7 +10,7 @@ use YNotRadio\Models\Implementations\PostgresAd;
 use YNotRadio\Lib\Database;
 
 class AdFactory {
-    public static function create($db) {
+    public static function create() {
         return new PostgresAd(Database::getPostgres());
     }
 }

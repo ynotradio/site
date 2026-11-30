@@ -10,7 +10,7 @@ use YNotRadio\Models\Implementations\PostgresCdOfTheWeek;
 use YNotRadio\Lib\Database;
 
 class CdOfTheWeekFactory {
-    public static function create($db) {
+    public static function create() {
         return new PostgresCdOfTheWeek(Database::getPostgres());
     }
 }

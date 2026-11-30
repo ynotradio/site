@@ -17,15 +17,10 @@ use YNotRadio\Lib\Database;
 class ModernRockMadnessFactory
 {
     /**
-     * Create a new ModernRockMadness model instance
-     *
-     * @param \mysqli $db MySQL database connection (unused; kept for interface compatibility)
-     * @return ModernRockMadness An implementation of the ModernRockMadness interface
      * @throws \PDOException If the PostgreSQL connection fails
      */
-    public static function create(\mysqli $db): ModernRockMadness
+    public static function create(): ModernRockMadness
     {
-        $pgDb = Database::getPostgres();
-        return new PostgresModernRockMadness($pgDb);
+        return new PostgresModernRockMadness(Database::getPostgres());
     }
 }

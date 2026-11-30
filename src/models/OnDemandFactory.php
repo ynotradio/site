@@ -10,7 +10,7 @@ use YNotRadio\Models\Implementations\PostgresOnDemand;
 use YNotRadio\Lib\Database;
 
 class OnDemandFactory {
-    public static function create($db) {
+    public static function create() {
         return new PostgresOnDemand(Database::getPostgres());
     }
 }

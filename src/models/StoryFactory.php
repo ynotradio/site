@@ -10,7 +10,7 @@ use YNotRadio\Models\Implementations\PostgresStory;
 use YNotRadio\Lib\Database;
 
 class StoryFactory {
-    public static function create($db) {
+    public static function create() {
         return new PostgresStory(Database::getPostgres());
     }
 }

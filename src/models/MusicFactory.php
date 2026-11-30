@@ -10,7 +10,7 @@ use YNotRadio\Models\Implementations\PostgresMusic;
 use YNotRadio\Lib\Database;
 
 class MusicFactory {
-    public static function create($db) {
+    public static function create() {
         return new PostgresMusic(Database::getPostgres());
     }
 }

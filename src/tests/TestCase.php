@@ -13,37 +13,6 @@ use PHPUnit\Framework\TestCase as PHPUnitTestCase;
 abstract class TestCase extends PHPUnitTestCase
 {
     /**
-     * Create a mock mysqli connection for testing
-     * 
-     * @return \mysqli|\PHPUnit\Framework\MockObject\MockObject
-     */
-    protected function createMockDb()
-    {
-        return $this->createMock(\mysqli::class);
-    }
-    
-    /**
-     * Create a mock mysqli_result for testing queries
-     * 
-     * @param array $rows Array of rows to return from fetch_assoc
-     * @return \mysqli_result|\PHPUnit\Framework\MockObject\MockObject
-     */
-    protected function createMockResult(array $rows)
-    {
-        $mock = $this->createMock(\mysqli_result::class);
-        
-        // Set up fetch_assoc to return rows in sequence, then false
-        $values = $rows;
-        $values[] = false; // Add false at the end
-        
-        $mock->expects($this->any())
-            ->method('fetch_assoc')
-            ->willReturnOnConsecutiveCalls(...$values);
-            
-        return $mock;
-    }
-    
-    /**
      * Assert that a string matches a date format
      * 
      * @param string $format Date format (e.g., 'Y-m-d')

@@ -29,10 +29,8 @@ $auth0 = new Auth0\SDK\Auth0([
 require "models/ModernRockMadnessFactory.php";
 require "controllers/MadnessController.php";
 
-// Initialize the Modern Rock Madness controller with database connection
-$db = open_db();
 try {
-    $madnessController = new \YNotRadio\Controllers\MadnessController($db);
+    $madnessController = new \YNotRadio\Controllers\MadnessController();
 } catch (Exception $e) {
     error_log("MRM Controller Error: " . $e->getMessage());
     die("Modern Rock Madness initialization failed. Please contact support.");

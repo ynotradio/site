@@ -8,8 +8,7 @@ require ("models/MusicFactory.php");
 require ("partials/_music_display_helpers.php");
 require ("partials/_header.php");
 
-$db = open_db();
-$musicModel = \YNotRadio\Models\MusicFactory::create($db);
+$musicModel = \YNotRadio\Models\MusicFactory::create();
 
 /*----- CONTENT ------*/
 ?>

@@ -21,32 +21,6 @@ function yep_preview(): bool
     return \YNotRadio\Lib\YearEndPollPreview::isOn($_SESSION, $_GET, $_ENV['YEP_PREVIEW_SECRET'] ?? '', time());
 }
 
-/**
- * Connect to the database using environment variables
- * 
- * @return mysqli Database connection
- */
-function open_db()
-{
-
-    // Use environment variables if available, otherwise fall back to defaults
-    $db_name = $_ENV['DB_NAME'];
-    $db_user = $_ENV['DB_USER'];
-    $db_pass = $_ENV['DB_PASSWORD'];
-    $db_hostname = $_ENV['DB_HOST'];
-    $db_port = $_ENV['DB_PORT'] ?? 3306;
-
-    // Establish connection with explicit port
-    $db = mysqli_connect($db_hostname, $db_user, $db_pass, $db_name, $db_port);
-    
-    if (!$db) {
-        error_log("MySQL connection failed: " . mysqli_connect_error());
-        return false;
-    }
-    
-    return $db;
-}
-
 function format($text) {
   $text = "<p>" . $text . "</p>";
   $search = array("\r", "\n\n", "\n");

@@ -17,16 +17,13 @@ use YNotRadio\Models\ModernRockMadness;
 class MadnessControllerTest extends TestCase
 {
     private MadnessController $controller;
-    private \mysqli $mockDb;
     private ModernRockMadness $mockModel;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->mockDb = $this->createMock(\mysqli::class);
         $this->mockModel = $this->createMock(ModernRockMadness::class);
-        
-        $this->controller = new MadnessController($this->mockDb, $this->mockModel);
+        $this->controller = new MadnessController($this->mockModel);
     }
 
     /**

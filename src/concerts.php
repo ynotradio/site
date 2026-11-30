@@ -16,7 +16,7 @@ use YNotRadio\Models\ConcertFactory;
   <div class="nine columns content">
     <h1>Concerts</h1>
     <?php
-    $concertModel = ConcertFactory::create(open_db());
+    $concertModel = ConcertFactory::create();
     $upcomingConcerts = $concertModel->getUpcoming();
     
     echo '<div class="table-responsive concerts-table-wrapper">';
