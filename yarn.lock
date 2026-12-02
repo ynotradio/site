@@ -1687,22 +1687,35 @@
   resolved "https://registry.yarnpkg.com/@neoconfetti/react/-/react-1.0.0.tgz#9a619d980a2285a829b1f8c78ca6484f0364a370"
   integrity sha512-klcSooChXXOzIm+SE5IISIAn3bYzYfPjbX7D7HoqZL84oAfgREeSg5vSIaSFH+DaGzzvImTyWe1OyrJ67vik4A==
 
-"@netlify/functions@^6.0.3":
-  version "6.0.3"
-  resolved "https://registry.yarnpkg.com/@netlify/functions/-/functions-6.0.3.tgz#ceb8748ccce0e11ecc85e9d0432829af7d9e0597"
-  integrity sha512-6KHpsR2L4VQL2gMm3VvG46xBNTga/SbOziluInR0++gkvOuQ/T2pxsxf2Rys5wOikpNY3Zv1IoE52/pWBJjZ9Q==
+"@netlify/cache@4.2.2":
+  version "4.2.2"
+  resolved "https://registry.yarnpkg.com/@netlify/cache/-/cache-4.2.2.tgz#70ee736d228ebfd2e12619742e3c3c9d066d80ab"
+  integrity sha512-465pszTiI4m5b+K92Akg3F2Bh59FQWWV5jPEOwDdwcWdsCRwWkYlzhFD5kJc9mFGj8snaQ0SShFEK+BVJxM3bw==
   dependencies:
-    "@netlify/types" "3.3.0"
+    "@netlify/runtime-utils" "3.1.0"
 
-"@netlify/plugin-nextjs@^5.16.5":
-  version "5.16.5"
-  resolved "https://registry.yarnpkg.com/@netlify/plugin-nextjs/-/plugin-nextjs-5.16.5.tgz#0cfd70e67c3fc2554089302871a0d23d74ec166c"
-  integrity sha512-pt0j/YCZr5Kn2ziGS4Ps+RvREEn5LN2M9iv9iqEgNWZGb4esu7MCMy4RIYS0UR3JuBHxVtsvPHo0gEv+RKFpag==
+"@netlify/functions@^6.1.2":
+  version "6.1.2"
+  resolved "https://registry.yarnpkg.com/@netlify/functions/-/functions-6.1.2.tgz#6ce21544037855d6b6f4d156ec195cb655918d47"
+  integrity sha512-JTBCeefjypHueU+wlemiXSA69ZIaYw3dPOqOSDxLEZ7F0Pu3vZM+21GeIvJwjwbHMPKzzCpepmFSVK5YJ9AMDg==
+  dependencies:
+    "@netlify/cache" "4.2.2"
+    "@netlify/types" "3.3.1"
 
-"@netlify/types@3.3.0":
-  version "3.3.0"
-  resolved "https://registry.yarnpkg.com/@netlify/types/-/types-3.3.0.tgz#fb3375d437d654538b328e24bd72dc4ea799b97a"
-  integrity sha512-u/uh0vOFslJsTcG8nnynAKnTpVIakXbv3mkBG9DTqKZrDEzmfLKDZ3I7evHA3/CYUmNB24pNrzlHj2nIsqEwzg==
+"@netlify/plugin-nextjs@^5.16.9":
+  version "5.16.10"
+  resolved "https://registry.yarnpkg.com/@netlify/plugin-nextjs/-/plugin-nextjs-5.16.10.tgz#71eff16f194b5dbddd212ee4b99b697ec74f94bf"
+  integrity sha512-PdOeYbnDjzI3k7sotYf2vkYQpqvvZEWUyCkIIuozrzsn8e+f/+uu0zQXmXb00viZ0bsw2TmCVTpP6k3Cqt+xtQ==
+
+"@netlify/runtime-utils@3.1.0":
+  version "3.1.0"
+  resolved "https://registry.yarnpkg.com/@netlify/runtime-utils/-/runtime-utils-3.1.0.tgz#dd3939a8eb28ff584df7fb780b8e9f4f71f2ee16"
+  integrity sha512-mzlRsXQCo9a9Y4W/jiKvPrDOgmoVu+QIsQ2Lehi7hFJD7KlvEsCucJ2i1DOgN3LpYVbo8gyrxmGZFT2Jlf6SHA==
+
+"@netlify/types@3.3.1":
+  version "3.3.1"
+  resolved "https://registry.yarnpkg.com/@netlify/types/-/types-3.3.1.tgz#bfa21c44b901e273215d72220fe68c4235c7c9a5"
+  integrity sha512-LwPy3VpwMTETniJEgLr67yP8Rt8eORZaQ/NwVXhOOkv9q1F2SANSoJbfkhEmyLpwQ/aoPTAi0bULBDlFHXwEQA==
 
 "@next/env@16.4.3":
   version "16.4.3"
