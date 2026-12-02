@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPollResults, toResultsCsv } from './pollResults';
+import { buildCategorySummaries, buildPollResults, toResultsCsv } from './pollResults';
 
 const songs = {
   id: 13,
@@ -66,6 +66,48 @@ describe('buildPollResults', () => {
       'First/Write-in/C',
       'Second/Nominee/B',
     ]);
+  });
+});
+
+describe('buildCategorySummaries', () => {
+  it('ranks nominees and write-ins per category with its ballot count', () => {
+    const [summary, empty] = buildCategorySummaries(
+      [
+        {
+          id: 13,
+          displayName: 'Songs of the Year',
+          nominees: [
+            { customLabel: 'B', voteCount: 2 },
+            { customLabel: 'A', voteCount: 5 },
+            { customLabel: 'C', voteCount: 2 },
+          ],
+        },
+        { id: 14, displayName: 'Albums', nominees: [] },
+      ],
+      [
+        { category: 13, writeIn: 'Wet Leg' },
+        { category: 13, writeIn: 'wet leg ' },
+        { category: 14, writeIn: 'Fat Dog' },
+      ],
+      new Map([['13', 7]]),
+    );
+
+    expect(summary).toEqual({
+      id: '13',
+      name: 'Songs of the Year',
+      ballots: 7,
+      nominees: [
+        { rank: 1, name: 'A', votes: 5 },
+        { rank: 2, name: 'B', votes: 2 },
+        { rank: 2, name: 'C', votes: 2 },
+      ],
+      writeIns: [{ rank: 1, name: 'Wet Leg', votes: 2 }],
+    });
+    expect(empty).toMatchObject({
+      ballots: 0,
+      nominees: [],
+      writeIns: [{ name: 'Fat Dog', votes: 1 }],
+    });
   });
 });
 

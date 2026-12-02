@@ -2,6 +2,7 @@ type Linked = { displayName?: string | null; titlePlain?: string | null; name?: 
 type Relation = Linked | number | string | null | undefined;
 
 export interface ResultsNominee {
+  id?: string | null;
   customLabel?: string | null;
   song?: Relation;
   record?: Relation;
@@ -19,6 +20,7 @@ export interface ResultsCategory {
 export interface ResultsWriteIn {
   category: number | string | { id: number | string } | null;
   writeIn: string;
+  userId?: string | null;
 }
 
 export interface ResultRow {
@@ -29,7 +31,7 @@ export interface ResultRow {
   votes: number;
 }
 
-const nomineeName = (nominee: ResultsNominee): string => {
+export const nomineeName = (nominee: ResultsNominee): string => {
   const linked = [nominee.song, nominee.record, nominee.artist, nominee.concert].find(
     (value): value is Linked => typeof value === 'object' && value !== null,
   );
@@ -42,22 +44,28 @@ const nomineeName = (nominee: ResultsNominee): string => {
   );
 };
 
+export interface RankedItem {
+  rank: number;
+  name: string;
+  votes: number;
+}
+
 /** Most votes first; ties share a rank and the next rank skips (1, 2, 2, 4). */
-const ranked = (
-  category: string,
-  type: ResultRow['type'],
-  items: Array<{ name: string; votes: number }>,
-): ResultRow[] => {
+const rankItems = (items: Array<{ name: string; votes: number }>): RankedItem[] => {
   const sorted = [...items].sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name));
   return sorted.map((item) => ({
-    category,
-    type,
     rank: sorted.findIndex((other) => other.votes === item.votes) + 1,
     ...item,
   }));
 };
 
-const categoryId = ({ category }: ResultsWriteIn): string => String(typeof category === 'object' ? category?.id : category);
+const ranked = (
+  category: string,
+  type: ResultRow['type'],
+  items: Array<{ name: string; votes: number }>,
+): ResultRow[] => rankItems(items).map((item) => ({ category, type, ...item }));
+
+export const writeInCategoryId = ({ category }: ResultsWriteIn): string => String(typeof category === 'object' ? category?.id : category);
 
 /** Write-ins that differ only in case or spacing count as one. */
 const groupWriteIns = (writeIns: ResultsWriteIn[]): Array<{ name: string; votes: number }> => {
@@ -87,9 +95,41 @@ export const buildPollResults = (
   ...ranked(
     category.displayName,
     'Write-in',
-    groupWriteIns(writeIns.filter((writeIn) => categoryId(writeIn) === String(category.id))),
+    groupWriteIns(
+      writeIns.filter((writeIn) => writeInCategoryId(writeIn) === String(category.id)),
+    ),
   ),
 ]);
+
+export interface CategorySummary {
+  id: string;
+  name: string;
+  /** Voters who cast a ballot in this category. */
+  ballots: number;
+  nominees: RankedItem[];
+  writeIns: RankedItem[];
+}
+
+export const buildCategorySummaries = (
+  categories: ResultsCategory[],
+  writeIns: ResultsWriteIn[],
+  ballots: Map<string, number>,
+): CategorySummary[] => categories.map((category) => ({
+  id: String(category.id),
+  name: category.displayName,
+  ballots: ballots.get(String(category.id)) ?? 0,
+  nominees: rankItems(
+    (category.nominees ?? []).map((nominee) => ({
+      name: nomineeName(nominee),
+      votes: nominee.voteCount ?? 0,
+    })),
+  ),
+  writeIns: rankItems(
+    groupWriteIns(
+      writeIns.filter((writeIn) => writeInCategoryId(writeIn) === String(category.id)),
+    ),
+  ),
+}));
 
 // Spreadsheets run a cell starting with one of these as a formula, and write-ins are voter text.
 const FORMULA_START = /^[=+\-@\t\r]/;

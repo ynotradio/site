@@ -1,0 +1,135 @@
+.yep-results {
+  max-width: 820px;
+  margin-top: 24px;
+  font-size: 0.9rem;
+}
+
+.yep-results__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.yep-results__header p {
+  margin: 0;
+}
+
+.yep-results__card,
+.yep-results__section {
+  border: 1px solid var(--theme-border-color, #ddd);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  background: var(--theme-bg, #fff);
+}
+
+.yep-results__section {
+  margin-top: 20px;
+}
+
+.yep-results__section > summary {
+  font-weight: 600;
+}
+
+.yep-results__section .yep-results__card {
+  margin-top: 10px;
+  margin-bottom: 0;
+}
+
+.yep-results__card > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  cursor: pointer;
+}
+
+.yep-results__name {
+  font-weight: 600;
+}
+
+.yep-results__meta {
+  color: var(--theme-elevation-600, #666);
+  font-size: 0.8rem;
+}
+
+.yep-results__table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+
+.yep-results__table caption {
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.yep-results__table th,
+.yep-results__table td {
+  text-align: left;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--theme-border-color, #eee);
+}
+
+.yep-results__table th:first-child,
+.yep-results__table td:first-child,
+.yep-results__table th:last-child,
+.yep-results__table td:last-child {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.yep-results__zero {
+  color: var(--theme-elevation-500, #999);
+}
+
+.yep-results__filter {
+  display: block;
+  margin: 12px 0 4px;
+}
+
+.yep-results__filter input {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin-top: 4px;
+  padding: 6px 8px;
+}
+
+.yep-results__contact {
+  margin: 8px 0 0;
+  color: var(--theme-elevation-600, #666);
+}
+
+.yep-results__ballot {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 10px 0 0;
+}
+
+.yep-results__ballot dt {
+  font-weight: 600;
+}
+
+.yep-results__ballot dd {
+  margin: 0;
+}
+
+.yep-results__picks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2 260px;
+  column-gap: 24px;
+}
+
+.yep-results__picks li {
+  break-inside: avoid;
+  padding: 1px 0;
+}
