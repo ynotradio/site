@@ -30,8 +30,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Loaded: Story = {
-  play: async ({ canvasElement }) => {
+  beforeEach: () => {
+    const { fetch } = window;
     window.fetch = async () => new Response(JSON.stringify(results));
+    return () => {
+      window.fetch = fetch;
+    };
+  },
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByText('Songs of the Year')).toBeVisible();
   },
