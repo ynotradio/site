@@ -55,9 +55,6 @@ class BrokenRequireSniff implements Sniff
             $srcRoot = realpath(dirname($fileName, 5)); // Adjust based on deepest nesting level
         }
         
-        // Check if we're in the CP directory
-        $inCpDir = (strpos($fileName, '/cp/') !== false);
-        
         // Find the next non-whitespace token
         $nextToken = $phpcsFile->findNext(T_WHITESPACE, ($stackPtr + 1), null, true);
         
@@ -83,15 +80,8 @@ class BrokenRequireSniff implements Sniff
                         $path,                              // Absolute path
                         $currentDir . '/' . $path,          // Relative to current file
                         $srcRoot . '/' . $path,             // Relative to src root
-                        $srcRoot . '/' . preg_replace('/^\.\.\//', '', $path),  // For "../path" from CP directory
                         realpath($srcRoot . '/../') . '/' . $path, // Relative to project root
                     ];
-                    
-                    // For CP directory files, account for the special include patterns we observed
-                    if ($inCpDir && strpos($path, '../') === false) {
-                        $possiblePaths[] = $srcRoot . '/../' . $path; // Sometimes paths omit the ../
-                        $possiblePaths[] = $currentDir . '/../' . $path; // Try parent directory
-                    }
                     
                     // Remove any duplicate paths
                     $possiblePaths = array_unique(array_filter($possiblePaths));
@@ -114,18 +104,6 @@ class BrokenRequireSniff implements Sniff
                             implode(', ', $possiblePaths),
                         ];
                         $phpcsFile->addError($error, $stackPtr, 'FileNotFound', $data);
-                    } else {
-                        // Warn about possible wrong path after directory reorganization
-                        if ($inCpDir && strpos($path, '../') === false && strpos($path, '/') === 0) {
-                            $suggestion = '../' . ltrim($path, '/');
-                            $message = 'Path "%s" might need adjustment after CP directory reorganization. Consider using: %s';
-                            $phpcsFile->addWarning(
-                                $message,
-                                $stackPtr,
-                                'PossiblePathAdjustment',
-                                [$path, $suggestion]
-                            );
-                        }
                     }
                 } elseif (
                     $tokens[$contentStart]['code'] === T_VARIABLE ||

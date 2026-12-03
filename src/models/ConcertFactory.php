@@ -10,7 +10,7 @@ use YNotRadio\Models\Implementations\PostgresConcert;
 use YNotRadio\Lib\Database;
 
 class ConcertFactory {
-    public static function create($db) {
+    public static function create() {
         return new PostgresConcert(Database::getPostgres());
     }
 }

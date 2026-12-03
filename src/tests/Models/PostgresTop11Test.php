@@ -8,14 +8,9 @@ use PDO;
 use PDOStatement;
 
 /**
- * Tests for PostgresTop11 -- the adapter behind top11.php once
- * use_postgres_top11 is enabled.
+ * Tests for PostgresTop11 -- the adapter behind top11.php.
  *
- * Covers the read/write paths top11.php and _top11_save.php actually call
- * (getMessage, getAll, getStatus, getAllSongs, hasUserVotedThisWeek,
- * recordUserVote, addContestant, addVote, addWriteIn) plus the CP-only
- * methods, which are intentionally unsupported (Payload's Contest Controls
- * tab supersedes the legacy CP screens that would call them).
+ * Covers the read/write paths top11.php and _top11_save.php call.
  */
 class PostgresTop11Test extends TestCase
 {
@@ -446,36 +441,5 @@ class PostgresTop11Test extends TestCase
 
         $this->expectExceptionMessage('No active Top 11 contest to write in for');
         $this->top11->addWriteIn('Some Band - Some Song');
-    }
-
-    /**
-     * @dataProvider cpOnlyMethodProvider
-     */
-    public function testCpOnlyMethodsThrowInsteadOfSilentlyNoOping(callable $call): void
-    {
-        $this->expectException(\Exception::class);
-        $this->expectExceptionMessageMatches('/Payload admin Contest Controls tab/');
-        $call($this->top11);
-    }
-
-    public static function cpOnlyMethodProvider(): array
-    {
-        return [
-            'getById' => [fn (PostgresTop11 $t) => $t->getById(1)],
-            'toggleStatus' => [fn (PostgresTop11 $t) => $t->toggleStatus('open')],
-            'update' => [fn (PostgresTop11 $t) => $t->update(1, 'Artist', 'Song', 'Note')],
-            'updateDate' => [fn (PostgresTop11 $t) => $t->updateDate('2026-01-01')],
-            'updateMessage' => [fn (PostgresTop11 $t) => $t->updateMessage('Message')],
-            'addSong' => [fn (PostgresTop11 $t) => $t->addSong('Artist', 'Song')],
-            'updateSong' => [fn (PostgresTop11 $t) => $t->updateSong(1, 'Artist', 'Song')],
-            'deleteSong' => [fn (PostgresTop11 $t) => $t->deleteSong(1)],
-            'getSong' => [fn (PostgresTop11 $t) => $t->getSong(1)],
-            'getAllContestants' => [fn (PostgresTop11 $t) => $t->getAllContestants()],
-            'getContestantCount' => [fn (PostgresTop11 $t) => $t->getContestantCount()],
-            'pickWinner' => [fn (PostgresTop11 $t) => $t->pickWinner()],
-            'getNewsletterSignups' => [fn (PostgresTop11 $t) => $t->getNewsletterSignups()],
-            'getAllWriteIns' => [fn (PostgresTop11 $t) => $t->getAllWriteIns()],
-            'reset' => [fn (PostgresTop11 $t) => $t->reset()],
-        ];
     }
 }

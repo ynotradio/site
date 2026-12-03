@@ -4,6 +4,7 @@
 
 namespace YNotRadio\Controllers;
 
+use YNotRadio\Models\YearEndPoll;
 use YNotRadio\Models\YearEndPollFactory;
 
 require_once(__DIR__ . "/../models/YearEndPollFactory.php");
@@ -16,15 +17,9 @@ class YearEndPollController
 {
     private $pollModel;
     
-    /**
-     * Create controller with database connection
-     * 
-     * @param \mysqli $db Database connection
-     * @throws \Exception If model creation fails
-     */
-    public function __construct(?\mysqli $db = null, bool $preview = false)
+    public function __construct(bool $preview = false, ?YearEndPoll $model = null)
     {
-        $this->pollModel = YearEndPollFactory::create($db, $preview);
+        $this->pollModel = $model ?? YearEndPollFactory::create($preview);
     }
 
     public function getPollInfo(): ?array

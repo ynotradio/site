@@ -8,8 +8,7 @@ require_once ("models/DeejayFactory.php");
 require ("partials/_header.php");
 
 // Initialize database connection
-$db = open_db();
-$deejayModel = \YNotRadio\Models\DeejayFactory::create($db);
+$deejayModel = \YNotRadio\Models\DeejayFactory::create();
 
 $deejays = $deejayModel->getAll();
 

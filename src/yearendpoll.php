@@ -31,7 +31,7 @@ require_once __DIR__ . '/controllers/YearEndPollController.php';
 $preview = yep_preview();
 
 try {
-    $controller = new \YNotRadio\Controllers\YearEndPollController(null, $preview);
+    $controller = new \YNotRadio\Controllers\YearEndPollController($preview);
     $pollInfo = $controller->getPollInfo();
 } catch (\Throwable $err) {
     error_log("Year End Poll: " . $err->getMessage());

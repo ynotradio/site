@@ -10,7 +10,7 @@ use YNotRadio\Models\Implementations\PostgresDeejay;
 use YNotRadio\Lib\Database;
 
 class DeejayFactory {
-    public static function create($db) {
+    public static function create() {
         return new PostgresDeejay(Database::getPostgres());
     }
 }

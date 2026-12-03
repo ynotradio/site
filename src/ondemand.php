@@ -8,8 +8,7 @@ require ("models/OnDemandFactory.php");
 require ("partials/_ondemand_display_helpers.php");
 require ("partials/_header.php");
 
-$db = open_db();
-$onDemandModel = \YNotRadio\Models\OnDemandFactory::create($db);
+$onDemandModel = \YNotRadio\Models\OnDemandFactory::create();
 
 $sort = "date";
 	if (isset($_GET['sort']) && $_GET['sort'] != '') {

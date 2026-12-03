@@ -7,8 +7,7 @@ require_once ("models/CustomTextFactory.php");
 require ("partials/_header.php");
 
 $page = $_GET['page'];
-$db = open_db();
-$customTextModel = \YNotRadio\Models\CustomTextFactory::create($db, $page);
+$customTextModel = \YNotRadio\Models\CustomTextFactory::create();
 $custom_text = $customTextModel->findByPermalink($page);
 
 /*----- CONTENT ------*/

@@ -4,33 +4,6 @@ networks:
     driver: bridge
 
 services:
-  mysql:
-    build:
-      context: ./
-      dockerfile: ./bin/docker/mysql/Dockerfile
-    restart: unless-stopped
-    ports:
-      - '3306:3306'
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: ynot_site
-      MYSQL_USER: ynot_sql_user
-      MYSQL_PASSWORD: ynot_sql_pass
-    networks:
-      - app-tier
-    volumes:
-      - 'mysqldb_data:/var/lib/mysql'
-  phpmyadmin:
-    image: 'phpmyadmin/phpmyadmin:latest'
-    ports:
-      - '8181:80'
-    depends_on:
-      - mysql
-    environment:
-      - PMA_HOST=mysql
-      - PMA_PORT=3306
-    networks:
-      - app-tier
   phpfpm:
     build:
       context: ./
@@ -51,7 +24,6 @@ services:
     networks:
       - app-tier
     depends_on:
-      - mysql
       - phpfpm
     volumes:
       - type: bind
@@ -99,7 +71,5 @@ services:
       - test
     command: yarn test:e2e
 volumes:
-  mysqldb_data:
-    driver: local
   postgres_data:
     driver: local

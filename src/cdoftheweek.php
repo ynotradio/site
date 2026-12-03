@@ -34,7 +34,7 @@ function renderCdCoverImage(string $imageUrl, ?string $artistUrl, string $altTex
     <h1>CD of The Week</h1>
     <?php 
     try {
-        $cdOfTheWeek = \YNotRadio\Models\CdOfTheWeekFactory::create(open_db());
+        $cdOfTheWeek = \YNotRadio\Models\CdOfTheWeekFactory::create();
         
         if ($cd_id) {
             $cd = $cdOfTheWeek->getById($cd_id);

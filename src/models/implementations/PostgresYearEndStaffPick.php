@@ -9,8 +9,7 @@ use PDO;
 /**
  * Staff picks from Payload's year_end_staff_picks collection. getAll()
  * returns the most recent year's picks as structured rows (name, details,
- * songs, albums, players) for yearendstaffpicks.php to render. Editing
- * happens in the Payload admin, so the CP write methods are unsupported.
+ * songs, albums, players) for yearendstaffpicks.php to render.
  */
 class PostgresYearEndStaffPick implements YearEndStaffPick
 {
@@ -132,30 +131,5 @@ class PostgresYearEndStaffPick implements YearEndStaffPick
             }
         }
         return $players;
-    }
-
-    public function getById(int $id): ?array
-    {
-        throw new \LogicException('Staff picks are edited in Payload');
-    }
-
-    public function getCount(): int
-    {
-        throw new \LogicException('Staff picks are edited in Payload');
-    }
-
-    public function add(array $data): int
-    {
-        throw new \LogicException('Staff picks are edited in Payload');
-    }
-
-    public function update(int $id, array $data): bool
-    {
-        throw new \LogicException('Staff picks are edited in Payload');
-    }
-
-    public function delete(int $id): bool
-    {
-        throw new \LogicException('Staff picks are edited in Payload');
     }
 }

@@ -4,7 +4,7 @@ require_once "models/AdFactory.php";
 use YNotRadio\Models\AdFactory;
 
 // Display ads
-$adModel = AdFactory::create(open_db());
+$adModel = AdFactory::create();
 $currentAds = $adModel->getCurrent();
 
 if (count($currentAds) > 0) {

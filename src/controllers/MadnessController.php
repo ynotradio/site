@@ -15,21 +15,9 @@ class MadnessController
 {
     private $mrmModel;
     
-    /**
-     * Create controller with database connection
-     * 
-     * @param \mysqli $db Database connection (used to create model when $model is not provided)
-     * @param ModernRockMadness|null $model Optional pre-built model (useful for testing)
-     * @throws \Exception If model creation fails
-     */
-    public function __construct(\mysqli $db, ModernRockMadness $model = null)
+    public function __construct(?ModernRockMadness $model = null)
     {
-        if (!$db) {
-            throw new \InvalidArgumentException('Database connection is required');
-        }
-        
-        // Allow injecting a model directly (e.g. for unit tests)
-        $this->mrmModel = $model ?? ModernRockMadnessFactory::create($db);
+        $this->mrmModel = $model ?? ModernRockMadnessFactory::create();
     }
     
     /**

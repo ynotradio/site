@@ -12,8 +12,7 @@ require ("partials/_header.php");
 <div class="row">
   <div class="nine columns content">
     <?php
-      $db = open_db();
-      $customTextModel = \YNotRadio\Models\CustomTextFactory::create($db, 'contests');
+      $customTextModel = \YNotRadio\Models\CustomTextFactory::create();
       $custom_text = $customTextModel->findByPermalink('contests');
       echo "<h1>".$custom_text['title']."</h1>" .
       $custom_text['html'];

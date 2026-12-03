@@ -4,8 +4,7 @@
 // Get the Top11 model if not already available
 if (!isset($top11Model)) {
     require_once ("models/Top11Factory.php");
-    $db = open_db();
-    $top11Model = \YNotRadio\Models\Top11Factory::create($db);
+    $top11Model = \YNotRadio\Models\Top11Factory::create();
 }
 
 // Process the form submission

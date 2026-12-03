@@ -15,8 +15,7 @@ yarn payload:dev              # Start at http://localhost:3000/admin
 yarn seed:payload             # Seed sample data
 
 # ── Legacy PHP development ──────────────────────────────────────────────────
-docker compose up -d          # Start at http://localhost:8080
-yarn seed:legacy              # Seed MySQL data
+docker compose up -d          # Start at http://localhost:8080 (reads Payload's Postgres)
 
 # ── Validate your work ──────────────────────────────────────────────────────
 yarn test && yarn lint        # Unit tests and linting
@@ -131,20 +130,18 @@ yarn test:e2e
 ### Legacy PHP Site
 
 ```bash
-# 1. Start Docker services
+# 1. Start Docker services. PHP reads the Postgres in src/.env.local
+#    (see docs/ENV_FILE_REFERENCE.md); there is no MySQL.
 docker compose up -d
 
-# 2. Seed MySQL database
-yarn seed:legacy
-
-# 3. Access legacy site
+# 2. Access legacy site
 # → http://localhost:8080
 
-# 4. Make your changes in src/
+# 3. Make your changes in src/
 
-# 5. Test PHP changes work in the browser
+# 4. Test PHP changes work in the browser
 
-# 6. Run E2E tests to validate integration
+# 5. Run E2E tests to validate integration
 yarn test:e2e
 ```
 
@@ -157,9 +154,8 @@ When changes affect both Payload and PHP:
 docker compose up -d
 yarn payload:dev &
 
-# Seed both databases
+# Seed Payload (the PHP site reads the same database)
 yarn seed:payload
-yarn seed:legacy
 
 # Run full E2E suite
 yarn test:e2e
@@ -378,7 +374,6 @@ yarn test:e2e             # Playwright E2E
 
 # Database
 yarn seed:payload         # Sample Payload data
-yarn seed:legacy          # Sample legacy data
 yarn payload:migrate      # Run migrations
 
 # Storybook
@@ -399,7 +394,6 @@ docs/payload-migration/   # Migration documentation
 
 - Payload Admin: http://localhost:3000/admin
 - Legacy Site: http://localhost:8080
-- PHPMyAdmin: http://localhost:8181
 - Storybook: http://localhost:6006
 
 ## Context Documents

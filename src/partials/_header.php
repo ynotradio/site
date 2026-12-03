@@ -1,9 +1,5 @@
 <?php
 
-if ($page_file != "logout.php") {
-    login_check();
-}
-
 #error_reporting( E_ALL);
 #ini_set('display_errors', '1 ');
 
@@ -38,8 +34,6 @@ if ($page_file != "logout.php") {
     <script src="http://html5shiv.googlecode.com/svn/trunk/html5.js"></script>
     <![endif]-->
       <?php
-      // Determine if we're in the /cp directory to adjust paths
-      $base_path = (strpos($page_file, 'cp/') !== false || dirname($_SERVER['PHP_SELF']) == '/cp') ? "../" : "";
       $style_dir = __DIR__ . '/../style/';
       $style_files = [
           'grid.css',
@@ -56,13 +50,13 @@ if ($page_file != "logout.php") {
       foreach ($style_files as $style_file) {
           $style_path = $style_dir . $style_file;
           $style_version = file_exists($style_path) ? filemtime($style_path) : time();
-          echo '<link href="' . $base_path . 'style/' . $style_file . '?v=' . $style_version . '" rel="stylesheet" type="text/css" media="all">' . "\n";
+          echo '<link href="style/' . $style_file . '?v=' . $style_version . '" rel="stylesheet" type="text/css" media="all">' . "\n";
       }
       ?>
       <?php if ($page_file == "madness.php" || $page_file == "madness_sandbox.php" || $page_file == "madness_view.php") {
     $madness_css = __DIR__ . '/../style/madness.css';
     $madness_version = file_exists($madness_css) ? filemtime($madness_css) : time();
-    echo "<link href=\"" . $base_path . "style/madness.css?v=" . $madness_version . "\" rel=\"stylesheet\" type=\"text/css\" media=\"all\">\n";
+    echo "<link href=\"style/madness.css?v=" . $madness_version . "\" rel=\"stylesheet\" type=\"text/css\" media=\"all\">\n";
 }
 ?>
 
@@ -83,7 +77,7 @@ if ($page_file != "logout.php") {
       foreach ($common_js_files as $js_file) {
           $js_path = $js_dir . $js_file;
           $js_version = file_exists($js_path) ? filemtime($js_path) : time();
-          echo '<script src="' . $base_path . 'js/' . $js_file . '?v=' . $js_version . '"></script>' . "\n";
+          echo '<script src="js/' . $js_file . '?v=' . $js_version . '"></script>' . "\n";
       }
       ?>
       <?php if ($page_file == "madness.php" || $page_file == "madness_sandbox.php" || $page_file == "madness_view.php") {
@@ -91,21 +85,21 @@ if ($page_file != "logout.php") {
     $bm_v = file_exists($js_comp_dir . 'mrm-bracket-match.js') ? filemtime($js_comp_dir . 'mrm-bracket-match.js') : time();
     $sb_v = file_exists($js_comp_dir . 'mrm-scoreboard.js') ? filemtime($js_comp_dir . 'mrm-scoreboard.js') : time();
     $mc_v = file_exists($js_comp_dir . 'mrm-match-card.js') ? filemtime($js_comp_dir . 'mrm-match-card.js') : time();
-    echo "<script type=\"text/javascript\" src=\"" . $base_path . "js/components/mrm-bracket-match.js?v=" . $bm_v . "\"></script>";
-    echo "<script type=\"text/javascript\" src=\"" . $base_path . "js/components/mrm-scoreboard.js?v=" . $sb_v . "\"></script>";
-    echo "<script type=\"text/javascript\" src=\"" . $base_path . "js/components/mrm-match-card.js?v=" . $mc_v . "\"></script>";
+    echo "<script type=\"text/javascript\" src=\"js/components/mrm-bracket-match.js?v=" . $bm_v . "\"></script>";
+    echo "<script type=\"text/javascript\" src=\"js/components/mrm-scoreboard.js?v=" . $sb_v . "\"></script>";
+    echo "<script type=\"text/javascript\" src=\"js/components/mrm-match-card.js?v=" . $mc_v . "\"></script>";
 }
 
 ?>
       <?php if ($page_file == "madness.php" || $page_file == "madness_sandbox.php") {
     $vb_v = file_exists($js_dir . 'mrm-vote-bridge.js') ? filemtime($js_dir . 'mrm-vote-bridge.js') : time();
-    echo "<script type=\"text/javascript\" src=\"" . $base_path . "js/mrm-vote-bridge.js?v=" . $vb_v . "\"></script>";
+    echo "<script type=\"text/javascript\" src=\"js/mrm-vote-bridge.js?v=" . $vb_v . "\"></script>";
 }
 
 ?>
       <?php if ($page_file == "madness.php" || $page_file == "madness_sandbox.php") {
     $cd_v = file_exists($js_dir . 'countdown.js') ? filemtime($js_dir . 'countdown.js') : time();
-    echo "<script type=\"text/javascript\" src=\"" . $base_path . "js/countdown.js?v=" . $cd_v . "\"></script>";
+    echo "<script type=\"text/javascript\" src=\"js/countdown.js?v=" . $cd_v . "\"></script>";
 }
 
 ?>
@@ -118,7 +112,7 @@ if ($page_file != "logout.php") {
       $common_functions_path = $js_dir . 'common_functions.js';
       $common_functions_version = file_exists($common_functions_path) ? filemtime($common_functions_path) : time();
       ?>
-      <script type="text/javascript" src="<?php echo $base_path; ?>js/common_functions.js?v=<?php echo $common_functions_version; ?>"></script>
+      <script type="text/javascript" src="js/common_functions.js?v=<?php echo $common_functions_version; ?>"></script>
 
     </head>
     <?php
@@ -140,8 +134,8 @@ if ($page_file == "yearendpoll.php") {
       <div id="container">
       <header>
         <div class="header-bitmap">
-          <img src="<?php echo $base_path; ?>imgs/header_front_2022.png" alt="logo" usemap="#Map"/>
-          <iframe src="<?php echo $base_path; ?>partials/_now_playing.php" name="iradiophillyplaylist" scrolling="no" noresize="" frameborder="No" marginwidth="0" marginheight="0" width="445" height="125"></iframe>
+          <img src="imgs/header_front_2022.png" alt="logo" usemap="#Map"/>
+          <iframe src="partials/_now_playing.php" name="iradiophillyplaylist" scrolling="no" noresize="" frameborder="No" marginwidth="0" marginheight="0" width="445" height="125"></iframe>
           <map name="Map">
             <area shape="rect" coords="20,5,310,150" href="http://www.ynotradio.net" alt="Y-Not Radio"/>
             <area shape="rect" coords="340,10,452,85" href="https://player.live365.com/ynotradio" alt="Listen Live" target="_blank"/>
@@ -163,8 +157,8 @@ $on_air = on_air();
 ?>
         <div class="header-mobile">
           <!-- Zone 1: Logo hero on textured concrete -->
-          <a class="header-mobile__brand" href="<?php echo $base_path; ?>index.php" aria-label="Y-Not Radio home">
-            <img src="<?php echo $base_path; ?>imgs/ynot-logo.svg" alt="Y-Not Radio"/>
+          <a class="header-mobile__brand" href="index.php" aria-label="Y-Not Radio home">
+            <img src="imgs/ynot-logo.svg" alt="Y-Not Radio"/>
           </a>
 
           <!-- Zone 2: Three-column action bar -->
@@ -243,9 +237,9 @@ foreach ($nav as $url => $title) {
     }
     //silly IE Hack for last
     if ($url == $page_file) {
-        echo "<li $last_class><a href=\"" . $base_path . $url . "\" class=\"active\">$title</a></li>\n";
+        echo "<li $last_class><a href=\"" . $url . "\" class=\"active\">$title</a></li>\n";
     } else {
-        echo "<li $last_class><a href=\"" . $base_path . $url . "\">$title</a></li>\n";
+        echo "<li $last_class><a href=\"" . $url . "\">$title</a></li>\n";
     }
 
 }
@@ -257,7 +251,7 @@ foreach ($nav as $url => $title) {
       <div class="mobile-drawer-overlay" hidden></div>
       <aside id="mobile-drawer" class="mobile-drawer" aria-hidden="true" aria-label="Site menu">
         <div class="mobile-drawer__logo">
-          <img src="<?php echo $base_path; ?>imgs/ynot-logo.svg" alt="Y-Not Radio"/>
+          <img src="imgs/ynot-logo.svg" alt="Y-Not Radio"/>
           <button type="button" class="mobile-drawer__close" aria-label="Close menu">&times;</button>
         </div>
         <?php if ($on_air != ''): ?>
@@ -276,7 +270,7 @@ foreach ($nav as $url => $title) {
         </div>
         <nav class="mobile-drawer__nav" aria-label="Primary">
           <?php foreach ($nav as $url => $title): ?>
-            <a href="<?php echo $base_path . $url; ?>"<?php if ($url == $page_file) echo ' class="active" aria-current="page"'; ?>><?php echo $title; ?></a>
+            <a href="<?php echo $url; ?>"<?php if ($url == $page_file) echo ' class="active" aria-current="page"'; ?>><?php echo $title; ?></a>
           <?php endforeach; ?>
         </nav>
         <div class="mobile-drawer__social">

@@ -10,7 +10,7 @@ require "partials/_header.php";
 $preview = yep_preview();
 
 try {
-  $staffPickModel = \YNotRadio\Models\YearEndStaffPickFactory::create(null, $preview);
+  $staffPickModel = \YNotRadio\Models\YearEndStaffPickFactory::create($preview);
   $year = $staffPickModel->getYear();
   $staffPicks = $staffPickModel->getAll();
   $banner = $year ? $staffPickModel->getBanner($year) : null;

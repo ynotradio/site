@@ -193,10 +193,9 @@ yarn test:e2e
 ### Running E2E Tests Locally
 
 ```bash
-docker compose up -d          # mysql + postgres + phpfpm + apache
+docker compose up -d          # postgres + phpfpm + apache
 yarn payload:dev &             # payload on :3000
 yarn seed:payload
-yarn seed:legacy
 yarn test:e2e
 ```
 

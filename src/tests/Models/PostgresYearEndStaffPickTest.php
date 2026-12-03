@@ -124,10 +124,4 @@ class PostgresYearEndStaffPickTest extends TestCase
         $this->assertNull($this->model->getYear());
         $this->assertSame([], $this->model->getAll());
     }
-
-    public function testEditingHappensInPayload(): void
-    {
-        $this->expectException(\LogicException::class);
-        $this->model->add(['html' => 'x']);
-    }
 }
