@@ -25,7 +25,9 @@ Ten months on, most of the options have shipped a major release, changed owners,
 | Elena     | `1.0.0-rc.x`                        | `@elenajs/core@1.0.1` is stable (repo moved to `arielsalminen/elena`). `@elenajs/ssr` is still `1.0.0-alpha.11`.                                                                                                        | Stability concern removed for the core; SSR is still experimental.     |
 | Storybook | Storybook 9/10, no `.astro` support | This repo uses Storybook 10; `storybook@11.0.1` is out. The community `@storybook-astro/framework@1.19.1` renders `.astro` components via the Container API (not an official Storybook renderer).                       | Astro's Storybook rating raised 3 → 4 stars.                           |
 
-**Net result:** the top three are unchanged (11ty + HTMX, Astro, Lit as the component layer). Enhance drops from 4th to 5th, and Marko moves past Qwik. The recommendation to prototype before deciding stands. See [Next Steps](#next-steps).
+**Net result:** on the original priorities the top three are unchanged (11ty + HTMX, Astro, Lit as the component layer). Enhance drops from 4th to 5th, and Marko moves past Qwik.
+
+**Added in December 2026:** two options the first version missed, [K. Next.js inside the Payload app](#k-nextjs-inside-the-payload-app) and [L. SvelteKit](#l-sveltekit), plus [site-specific criteria](#site-specific-criteria-added-december-2026) (persistent player, editor preview, live data). With those, Astro, 11ty + HTMX, SvelteKit and Next.js in Payload finish within two points of each other. **Whether the redesign wants an in-page audio player is now the deciding question.** See [Next Steps](#next-steps).
 
 ---
 
@@ -60,18 +62,20 @@ The CMS migration to Payload + PostgreSQL is complete. The legacy PHP site is st
 
 ## Options Evaluated
 
-| #   | Stack                        | Philosophy                                                          |
-| --- | ---------------------------- | ------------------------------------------------------------------- |
-| A   | [Next.js 16](#a-nextjs-16)   | Full-featured React framework (already in use for Payload)          |
-| B   | [Astro](#b-astro)            | Content-first, zero-JS-by-default, island architecture              |
-| C   | [11ty + HTMX](#c-11ty--htmx) | Static HTML generator + hypermedia for interactivity                |
-| D   | [Enhance](#d-enhance)        | SSR web components with progressive enhancement                     |
-| E   | [Lit](#e-lit)                | Google's lightweight web components library                         |
-| F   | [Stencil](#f-stencil)        | Web component compiler with SSG and TypeScript                      |
-| G   | [Qwik](#g-qwik)              | Resumable framework — near-zero JS until interaction                |
-| H   | [Remix](#h-remix)            | Full-stack React framework built on web standards                   |
-| I   | [Marko](#i-marko)            | HTML-extended template language with fine-grained partial hydration |
-| J   | [Elena](#j-elena)            | Tiny progressive web components library (~2.6kB)                    |
+| #   | Stack                                                              | Philosophy                                                            |
+| --- | ------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| A   | [Next.js 16](#a-nextjs-16)                                         | Full-featured React framework (already in use for Payload)            |
+| B   | [Astro](#b-astro)                                                  | Content-first, zero-JS-by-default, island architecture                |
+| C   | [11ty + HTMX](#c-11ty--htmx)                                       | Static HTML generator + hypermedia for interactivity                  |
+| D   | [Enhance](#d-enhance)                                              | SSR web components with progressive enhancement                       |
+| E   | [Lit](#e-lit)                                                      | Google's lightweight web components library                           |
+| F   | [Stencil](#f-stencil)                                              | Web component compiler with SSG and TypeScript                        |
+| G   | [Qwik](#g-qwik)                                                    | Resumable framework — near-zero JS until interaction                  |
+| H   | [Remix](#h-remix)                                                  | Full-stack React framework built on web standards                     |
+| I   | [Marko](#i-marko)                                                  | HTML-extended template language with fine-grained partial hydration   |
+| J   | [Elena](#j-elena)                                                  | Tiny progressive web components library (~2.6kB)                      |
+| K   | [Next.js inside the Payload app](#k-nextjs-inside-the-payload-app) | Public pages in the existing Payload/Next.js app, using the Local API |
+| L   | [SvelteKit](#l-sveltekit)                                          | Compiler-based framework; small runtime, client-side navigation       |
 
 ---
 
@@ -1122,6 +1126,153 @@ describe('MrmMatchCard', () => {
 
 ---
 
+## K. Next.js inside the Payload app
+
+**What it is:** The public pages live in the **same Next.js app that already runs Payload**: a `(site)` route group next to `app/(payload)`. This is the setup Payload's own website template uses. It differs from [A](#a-nextjs-16), which is a separate Next.js site fetching over HTTP.
+
+**Why consider it:** Most of Next.js's costs in this evaluation (dependencies, React upgrades, Netlify config, Storybook) are already being paid for the admin. Adding public routes to that app adds almost nothing new to maintain, and it gets things a separate site can't:
+
+- **Payload Local API.** Pages call `getPayload()` and query Postgres directly: typed results, no HTTP round trip, no API keys, no CORS. The repo already does this for the public On Demand API (`app/api/v1/ondemand/route.ts`).
+- **Drafts and Live Preview.** Several collections already have drafts enabled. `@payloadcms/live-preview-react` and `draft: true` Local API queries give editors a working preview with no extra auth plumbing.
+- **One deploy.** One repo, one Netlify site, one `node_modules`, one CI pipeline.
+
+**Netlify:** Already running via `@netlify/plugin-nextjs`. The public domain would point at this app; `ynotradio-admin.netlify.app` would no longer be a separate concern.
+
+**Dependency footprint:** ~0 new deps. It inherits the admin's ~250+.
+
+**CSS approach:** Same as A (CSS Modules or vanilla CSS). Public styles need to stay out of the admin's `custom.scss`, which a separate route group and layout handle.
+
+### MRM Example
+
+```
+app/
+  (payload)/                 ← existing admin
+  (site)/
+    layout.tsx               ← public shell (nav, footer, player)
+    madness/
+      page.tsx               ← Server Component, Local API
+      MatchCard.tsx
+      MatchCard.module.css
+      vote/route.ts          ← POST handler, Local API write
+```
+
+```tsx
+// app/(site)/madness/page.tsx
+import { getPayload } from 'payload';
+import config from '@payload-config';
+
+import MatchCard from './MatchCard';
+
+const MadnessPage = async () => {
+  const payload = await getPayload({ config });
+  const { docs } = await payload.find({
+    collection: 'modern-rock-madness-tournaments',
+    where: { year: { equals: 2026 } },
+    limit: 1,
+  });
+  // ...find the current match for docs[0], render <MatchCard />
+};
+
+export default MadnessPage;
+```
+
+**Tradeoffs:**
+
+- ✅ No new stack: zero new dependencies, deploys, or CI
+- ✅ Local API: typed, direct database access; no public API surface to secure for reads
+- ✅ Best editor preview of any option (drafts + Live Preview out of the box)
+- ✅ Persistent layouts: an in-page audio player in `(site)/layout.tsx` keeps playing across navigation
+- ✅ Storybook and agent support are already set up and proven in this repo
+- ⚠️ Couples the public site to the admin: a bad public deploy takes the admin down too, and vice versa. Upgrades must keep both working.
+- ⚠️ Public traffic and admin share the same functions and cold starts; heavy pages should use static generation / ISR
+- ❌ Still ships React (~90kB+) on every page, the same weakness as A
+- ❌ Least evergreen: the public site rides Next.js's and Payload's upgrade cycles
+
+---
+
+## L. SvelteKit
+
+**What it is:** The application framework for Svelte, a compiler that turns `.svelte` components into small, direct DOM-updating JavaScript (no virtual DOM). SvelteKit adds file-based routing, server `load` functions, form actions, and SSR/SSG per route. Current: `@sveltejs/kit@3.4.1`, `svelte@5.60.0` (Dec 2026).
+
+**Why consider it:** It's the main mainstream framework missing from the first version of this evaluation. It sits between Astro and Next.js: real client-side navigation and app-style interactivity like Next, with a much smaller runtime, scoped styles, and syntax close to HTML.
+
+**Netlify:** Official `@sveltejs/adapter-netlify` (7.x), with SSR via Netlify Functions or Edge Functions and per-route prerendering.
+
+**Dependency footprint:** Moderate. `@sveltejs/kit` has 9 direct dependencies plus Vite; a basic project lands well below Next.js.
+
+**CSS approach:** Scoped `<style>` blocks in each `.svelte` file (Astro borrowed this model). Vanilla CSS, nesting, custom properties, and `@layer` all work; `:global()` opts out of scoping.
+
+### MRM Example
+
+```
+src/
+  routes/
+    +layout.svelte            ← shared shell (nav, footer, player)
+    madness/
+      +page.server.ts         ← load() + form actions
+      +page.svelte
+  lib/
+    MatchCard.svelte
+```
+
+```ts
+// src/routes/madness/+page.server.ts
+export const load = async ({ fetch }) => {
+  const res = await fetch(
+    `${PAYLOAD_URL}/api/modern-rock-madness-tournaments?where[year][equals]=2026`,
+  );
+  const { docs } = await res.json();
+  return { tournament: docs[0] };
+};
+
+export const actions = {
+  vote: async ({ request }) => {
+    const form = await request.formData();
+    // POST matchId + bandId to Payload
+  },
+};
+```
+
+```svelte
+<!-- src/lib/MatchCard.svelte -->
+<script lang="ts">
+  let { match } = $props();
+</script>
+
+<article class="match-card">
+  <div class="band">{match.bandA.name}</div>
+  <span class="vs">vs</span>
+  <div class="band">{match.bandB.name}</div>
+  <form method="POST" action="?/vote">
+    <input type="hidden" name="matchId" value={match.id} />
+    <button name="bandId" value={match.bandA.id}>Vote {match.bandA.name}</button>
+    <button name="bandId" value={match.bandB.id}>Vote {match.bandB.name}</button>
+  </form>
+</article>
+
+<style>
+  .match-card {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1rem;
+    border: 2px solid var(--color-accent);
+  }
+</style>
+```
+
+**Tradeoffs:**
+
+- ✅ Small runtime with real client-side navigation: a persistent player in `+layout.svelte` is straightforward
+- ✅ Form actions work without JS and enhance with `use:enhance`, the same progressive model as Remix and HTMX
+- ✅ Scoped styles built in; strong creative-CSS story
+- ✅ Official Netlify adapter and official Storybook framework (`@storybook/sveltekit`)
+- ✅ Good agent familiarity
+- ⚠️ `.svelte` syntax and runes (`$props`, `$state`) are framework-specific; Svelte 4 → 5 was a large migration
+- ⚠️ Hydrates by default; pages that need no JS should opt out per route (`export const csr = false`)
+- ❌ Separate site from Payload: content over HTTP, previews need wiring (`@payloadcms/live-preview`)
+
+---
+
 ## CSS Strategy (Framework-Independent)
 
 Regardless of framework choice, the CSS approach should lean into modern platform features and minimize tooling:
@@ -1199,18 +1350,20 @@ A radio station site should feel alive. Modern CSS enables this without JS:
 
 Vite is not a framework — it's a **build tool** (dev server + bundler) that most modern frameworks now use under the hood. It's not scored as a separate option because choosing a framework already determines your build toolchain:
 
-| Framework  | Build Tool              | Notes                                                                |
-| ---------- | ----------------------- | -------------------------------------------------------------------- |
-| Next.js 16 | Turbopack               | Turbopack is the default since v16; Vite not used                    |
-| Astro      | **Vite**                | Core build engine                                                    |
-| 11ty       | None (or Lightning CSS) | No bundler required; optionally add Vite via plugin                  |
-| Enhance    | Architect/Begin         | Custom build; no Vite                                                |
-| Lit        | **Vite** (recommended)  | Official Vite starter template                                       |
-| Stencil    | Custom (Rollup-based)   | Own compiler; no Vite. v5 (RC) switches to Rolldown                  |
-| Qwik       | **Vite**                | Core build engine (Qwik City)                                        |
-| Remix      | **Vite**                | Migrated to Vite in v2; official Vite plugin                         |
-| Marko      | **Vite**                | `@marko/vite` plugin; first-class integration                        |
-| Elena      | Custom (Rollup)         | `@elenajs/bundler` wraps Rollup; zero-config for component libraries |
+| Framework          | Build Tool              | Notes                                                                |
+| ------------------ | ----------------------- | -------------------------------------------------------------------- |
+| Next.js 16         | Turbopack               | Turbopack is the default since v16; Vite not used                    |
+| Astro              | **Vite**                | Core build engine                                                    |
+| 11ty               | None (or Lightning CSS) | No bundler required; optionally add Vite via plugin                  |
+| Enhance            | Architect/Begin         | Custom build; no Vite                                                |
+| Lit                | **Vite** (recommended)  | Official Vite starter template                                       |
+| Stencil            | Custom (Rollup-based)   | Own compiler; no Vite. v5 (RC) switches to Rolldown                  |
+| Qwik               | **Vite**                | Core build engine (Qwik City)                                        |
+| Remix              | **Vite**                | Migrated to Vite in v2; official Vite plugin                         |
+| Marko              | **Vite**                | `@marko/vite` plugin; first-class integration                        |
+| Elena              | Custom (Rollup)         | `@elenajs/bundler` wraps Rollup; zero-config for component libraries |
+| Next.js in Payload | Turbopack               | Same build as the existing admin                                     |
+| SvelteKit          | **Vite**                | Core build engine (`@sveltejs/kit/vite`)                             |
 
 **What Vite gets us:** Instant HMR during development, fast production builds (Rolldown since Vite 8; this repo is on Vite 8), and native ES module support. For frameworks that use Vite (Astro, Qwik, Lit, Remix), the DX benefit is already baked in — you don't need to think about Vite separately.
 
@@ -1222,35 +1375,56 @@ For 11ty, Vite is optional and adds complexity that may not be needed for a stat
 
 ## Comparison Matrix
 
-| Criterion                       | Next.js 16            | Astro                                   | 11ty + HTMX            | Enhance                 | Lit                  | Stencil                   | Qwik                      | Remix              | Marko                               | Elena                              |
-| ------------------------------- | --------------------- | --------------------------------------- | ---------------------- | ----------------------- | -------------------- | ------------------------- | ------------------------- | ------------------ | ----------------------------------- | ---------------------------------- |
-| **JS shipped (read-only page)** | ~90kB+                | 0kB                                     | 0kB (14kB w/ HTMX)     | 0kB                     | ~5kB per component   | 0kB (lazy-loads on use)   | ~1kB loader               | ~90kB+             | 0kB                                 | ~2.6kB per component               |
-| **npm dependencies**            | ~250+                 | ~80                                     | ~30                    | ~40                     | ~15 (+ host)         | ~60                       | ~90                       | ~200+              | ~50                                 | ~0 runtime (+ host)                |
-| **Build tool**                  | Turbopack             | Vite                                    | None                   | Custom                  | Vite                 | Rollup                    | Vite                      | Vite               | Vite                                | Rollup (custom)                    |
-| **Netlify support**             | ★★★★★                 | ★★★★★                                   | ★★★★★                  | ★★★☆☆                   | ★★★★☆ (via host)     | ★★★★☆                     | ★★★★☆                     | ★★★★★              | ★★★★☆ (Marko Run)                   | ★★★☆☆ (via host; SSR experimental) |
-| **Build speed**                 | Moderate              | Fast                                    | Fastest                | Fast                    | Fast                 | Fast                      | Moderate                  | Fast               | Fast                                | Fast                               |
-| **Agent familiarity**           | ★★★★★                 | ★★★★☆                                   | ★★★☆☆                  | ★★☆☆☆                   | ★★★☆☆                | ★★★☆☆                     | ★★★☆☆                     | ★★★★☆              | ★★☆☆☆                               | ★☆☆☆☆                              |
-| **Component model**             | React (JSX)           | `.astro` (HTML+)                        | Templates (Njk)        | Web Components          | Web Components (Lit) | Web Components (compiled) | Qwik (JSX + `$()`)        | React (JSX)        | Marko (`.marko`, HTML+)             | Web Components (Elena mixin)       |
-| **CSS scoping**                 | CSS Modules           | Built-in `<style>`                      | Manual                 | Shadow DOM / `:host`    | Shadow DOM           | Shadow DOM or scoped      | Co-located / scoped       | CSS Modules        | Built-in `<style>` (class-prefixed) | Shadow DOM or light DOM            |
-| **Interactivity model**         | Client components     | Islands (opt-in)                        | HTMX attributes        | Progressive enhancement | Reactive properties  | Lazy-loaded handlers      | Resumable (on-demand)     | `<Form>` + loaders | Partial hydration (per-node)        | Progressive enhancement            |
-| **Vendor lock-in**              | High (React + Vercel) | Medium (Astro syntax, Cloudflare-owned) | Low (standards + HTMX) | Lowest (web components) | Low (web standards)  | Low (compiles away)       | Medium (Qwik conventions) | High (React)       | Medium (Marko syntax)               | Low (web standards)                |
-| **Evergreen score**             | ★★☆☆☆                 | ★★★☆☆                                   | ★★★★☆                  | ★★★★☆ (stalled)         | ★★★★★                | ★★★★☆                     | ★★★☆☆                     | ★★☆☆☆              | ★★★☆☆                               | ★★★★☆                              |
-| **Creative CSS ceiling**        | High                  | High                                    | High                   | High                    | High                 | High                      | High                      | High               | High                                | High                               |
-| **Ecosystem / plugins**         | Massive               | Growing                                 | Mature                 | Small (stalled)         | Moderate             | Moderate (Ionic)          | Small                     | Large              | Small (eBay-driven)                 | Minimal (core 1.0)                 |
+| Criterion                       | Next.js 16            | Astro                                   | 11ty + HTMX            | Enhance                 | Lit                  | Stencil                   | Qwik                      | Remix              | Marko                               | Elena                              | Next.js in Payload            | SvelteKit                                  |
+| ------------------------------- | --------------------- | --------------------------------------- | ---------------------- | ----------------------- | -------------------- | ------------------------- | ------------------------- | ------------------ | ----------------------------------- | ---------------------------------- | ----------------------------- | ------------------------------------------ |
+| **JS shipped (read-only page)** | ~90kB+                | 0kB                                     | 0kB (14kB w/ HTMX)     | 0kB                     | ~5kB per component   | 0kB (lazy-loads on use)   | ~1kB loader               | ~90kB+             | 0kB                                 | ~2.6kB per component               | ~90kB+                        | ~15–25kB, approx. (0kB with `csr = false`) |
+| **npm dependencies**            | ~250+                 | ~80                                     | ~30                    | ~40                     | ~15 (+ host)         | ~60                       | ~90                       | ~200+              | ~50                                 | ~0 runtime (+ host)                | ~0 new (shares admin's ~250+) | ~60                                        |
+| **Build tool**                  | Turbopack             | Vite                                    | None                   | Custom                  | Vite                 | Rollup                    | Vite                      | Vite               | Vite                                | Rollup (custom)                    | Turbopack                     | Vite                                       |
+| **Netlify support**             | ★★★★★                 | ★★★★★                                   | ★★★★★                  | ★★★☆☆                   | ★★★★☆ (via host)     | ★★★★☆                     | ★★★★☆                     | ★★★★★              | ★★★★☆ (Marko Run)                   | ★★★☆☆ (via host; SSR experimental) | ★★★★★ (already deployed)      | ★★★★★                                      |
+| **Build speed**                 | Moderate              | Fast                                    | Fastest                | Fast                    | Fast                 | Fast                      | Moderate                  | Fast               | Fast                                | Fast                               | Moderate                      | Fast                                       |
+| **Agent familiarity**           | ★★★★★                 | ★★★★☆                                   | ★★★☆☆                  | ★★☆☆☆                   | ★★★☆☆                | ★★★☆☆                     | ★★★☆☆                     | ★★★★☆              | ★★☆☆☆                               | ★☆☆☆☆                              | ★★★★★                         | ★★★★☆                                      |
+| **Component model**             | React (JSX)           | `.astro` (HTML+)                        | Templates (Njk)        | Web Components          | Web Components (Lit) | Web Components (compiled) | Qwik (JSX + `$()`)        | React (JSX)        | Marko (`.marko`, HTML+)             | Web Components (Elena mixin)       | React (JSX)                   | `.svelte` (HTML+)                          |
+| **CSS scoping**                 | CSS Modules           | Built-in `<style>`                      | Manual                 | Shadow DOM / `:host`    | Shadow DOM           | Shadow DOM or scoped      | Co-located / scoped       | CSS Modules        | Built-in `<style>` (class-prefixed) | Shadow DOM or light DOM            | CSS Modules                   | Built-in `<style>`                         |
+| **Interactivity model**         | Client components     | Islands (opt-in)                        | HTMX attributes        | Progressive enhancement | Reactive properties  | Lazy-loaded handlers      | Resumable (on-demand)     | `<Form>` + loaders | Partial hydration (per-node)        | Progressive enhancement            | Client components             | Hydration + form actions                   |
+| **Vendor lock-in**              | High (React + Vercel) | Medium (Astro syntax, Cloudflare-owned) | Low (standards + HTMX) | Lowest (web components) | Low (web standards)  | Low (compiles away)       | Medium (Qwik conventions) | High (React)       | Medium (Marko syntax)               | Low (web standards)                | High (React + Payload)        | Medium (Svelte syntax)                     |
+| **Evergreen score**             | ★★☆☆☆                 | ★★★☆☆                                   | ★★★★☆                  | ★★★★☆ (stalled)         | ★★★★★                | ★★★★☆                     | ★★★☆☆                     | ★★☆☆☆              | ★★★☆☆                               | ★★★★☆                              | ★★☆☆☆                         | ★★★☆☆                                      |
+| **Creative CSS ceiling**        | High                  | High                                    | High                   | High                    | High                 | High                      | High                      | High               | High                                | High                               | High                          | High                                       |
+| **Ecosystem / plugins**         | Massive               | Growing                                 | Mature                 | Small (stalled)         | Moderate             | Moderate (Ionic)          | Small                     | Large              | Small (eBay-driven)                 | Minimal (core 1.0)                 | Massive                       | Large                                      |
 
 ### Scoring by stated priority
 
-| Priority             | Weight | Next.js | Astro   | 11ty+HTMX | Enhance | Lit    | Stencil | Qwik   | Remix  | Marko  | Elena  |
-| -------------------- | ------ | ------- | ------- | --------- | ------- | ------ | ------- | ------ | ------ | ------ | ------ |
-| Minimal dependencies | ●●●●●  | 2       | 4       | 5         | 5       | 4      | 4       | 3      | 2      | 4      | 5      |
-| Netlify-compatible   | ●●●●○  | 5       | 5       | 5         | 3       | 4      | 4       | 4      | 5      | 4      | 3      |
-| Fast (runtime)       | ●●●●○  | 3       | 5       | 5         | 5       | 4      | 5       | 5      | 3      | 5      | 5      |
-| Agent-friendly       | ●●●○○  | 5       | 4       | 3         | 2       | 3      | 3       | 3      | 4      | 2      | 1      |
-| Evergreen            | ●●●●●  | 2       | 3       | 4         | 4       | 5      | 4       | 3      | 2      | 3      | 4      |
-| Creative CSS         | ●●●○○  | 4       | 5       | 4         | 4       | 4      | 4       | 4      | 4      | 4      | 4      |
-| **Weighted total**   |        | **79**  | **102** | **106**   | **95**  | **98** | **97**  | **87** | **76** | **89** | **92** |
+| Priority             | Weight | Next.js | Astro   | 11ty+HTMX | Enhance | Lit    | Stencil | Qwik   | Remix  | Marko  | Elena  | Next.js in Payload | SvelteKit |
+| -------------------- | ------ | ------- | ------- | --------- | ------- | ------ | ------- | ------ | ------ | ------ | ------ | ------------------ | --------- |
+| Minimal dependencies | ●●●●●  | 2       | 4       | 5         | 5       | 4      | 4       | 3      | 2      | 4      | 5      | 4                  | 4         |
+| Netlify-compatible   | ●●●●○  | 5       | 5       | 5         | 3       | 4      | 4       | 4      | 5      | 4      | 3      | 5                  | 5         |
+| Fast (runtime)       | ●●●●○  | 3       | 5       | 5         | 5       | 4      | 5       | 5      | 3      | 5      | 5      | 3                  | 4         |
+| Agent-friendly       | ●●●○○  | 5       | 4       | 3         | 2       | 3      | 3       | 3      | 4      | 2      | 1      | 5                  | 4         |
+| Evergreen            | ●●●●●  | 2       | 3       | 4         | 4       | 5      | 4       | 3      | 2      | 3      | 4      | 2                  | 3         |
+| Creative CSS         | ●●●○○  | 4       | 5       | 4         | 4       | 4      | 4       | 4      | 4      | 4      | 4      | 4                  | 5         |
+| **Weighted total**   |        | **79**  | **102** | **106**   | **95**  | **98** | **97**  | **87** | **76** | **89** | **92** | **89**             | **98**    |
 
-_(Weighted total = Σ(score × priority weight). Max possible = 120. Higher is better. December 2026 changes: Enhance Evergreen 5 → 4 (stalled since mid-2024), Marko Netlify 3 → 4 (official Marko Run adapter). Remix is still scored on its React path; see [H. Remix](#h-remix).)_
+_(Weighted total = Σ(score × priority weight). Max possible = 120. Higher is better. December 2026 changes: Enhance Evergreen 5 → 4 (stalled since mid-2024), Marko Netlify 3 → 4 (official Marko Run adapter). Remix is still scored on its React path; see [H. Remix](#h-remix). K and L were added in December 2026. K scores 4 on dependencies because it adds almost none, even though the app it joins has many.)_
+
+### Site-specific criteria (added December 2026)
+
+The priorities above are generic. These three are specific to a radio site edited in Payload:
+
+- **Persistent player:** an in-page audio player that keeps playing while the listener browses. Today "Listen Live" opens Live365 in a new tab (`src/partials/_header.php`). That works with any framework, so this row only counts **if the redesign wants an in-page player**. It needs client-side navigation that keeps one DOM element alive: Next/SvelteKit layouts, Remix routes, Qwik City, or Astro's `<ClientRouter />` with `transition:persist`. With 11ty + HTMX, `hx-boost` plus `hx-preserve` can do it but is fiddly. Pure multi-page sites can't, short of a popup player window.
+- **Editor preview:** editors seeing drafts before publishing. Payload has drafts plus Live Preview (`@payloadcms/live-preview-react`, or the framework-agnostic `@payloadcms/live-preview`). Server-rendered options can query `draft: true`; static-only options need a preview function or on-demand build.
+- **Live data:** now-playing and MRM vote counts updating without a reload (polling, SSE, or an island).
+
+| Criterion                         | Weight | Next.js | Astro   | 11ty+HTMX | Enhance | Lit    | Stencil | Qwik   | Remix  | Marko  | Elena  | Next.js in Payload | SvelteKit |
+| --------------------------------- | ------ | ------- | ------- | --------- | ------- | ------ | ------- | ------ | ------ | ------ | ------ | ------------------ | --------- |
+| Persistent player (if wanted)     | ●●●○○  | 5       | 4       | 3         | 1       | 2      | 2       | 4      | 5      | 2      | 2      | 5                  | 5         |
+| Editor preview                    | ●●●○○  | 4       | 3       | 2         | 2       | 2      | 2       | 3      | 4      | 3      | 2      | 5                  | 3         |
+| Live data                         | ●●○○○  | 4       | 4       | 5         | 3       | 4      | 3       | 4      | 4      | 4      | 3      | 5                  | 4         |
+| **Site subtotal** (max 40)        |        | **35**  | **29**  | **25**    | **15**  | **20** | **18**  | **29** | **35** | **23** | **18** | **40**             | **32**    |
+| **Combined** (max 160)            |        | 114     | **131** | **131**   | 110     | 118    | 115     | 116    | 111    | 112    | 110    | **129**            | **130**   |
+| **Combined, no player** (max 145) |        | 99      | **119** | **122**   | 107     | 112    | 109     | 104    | 96     | 106    | 104    | 114                | 115       |
+
+**What this shows:** with the site-specific criteria, four options are within two points of each other: Astro (131), 11ty + HTMX (131), SvelteKit (130) and Next.js in Payload (129). **The in-page player decides it.** Without a player, 11ty + HTMX and Astro pull clearly ahead. With one, the options that have client-side navigation and editor preview built in (SvelteKit, Next.js in Payload) catch up.
+
+**Not scored: switching over from PHP.** Running the new site alongside PHP and moving a few routes at a time is mostly framework-agnostic on Netlify: proxy rewrites (`status = 200`) send unmigrated paths to the PHP host, and redirects keep legacy URLs working. Next.js in Payload is the exception: it would take over the public domain, so routing to PHP would go through `middleware.ts` or `netlify.toml` in this repo.
 
 ---
 
@@ -1258,18 +1432,20 @@ _(Weighted total = Σ(score × priority weight). Max possible = 120. Higher is b
 
 Storybook is used in this project (Storybook 10; 11 is current) for component development and visual testing. Here's how each framework integrates:
 
-| Framework       | Storybook Support  | Details                                                                                                                                                                                                                                                                                                                                                         |
-| --------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Next.js**     | ★★★★★ Native       | `@storybook/nextjs` — first-class. Already configured in this repo.                                                                                                                                                                                                                                                                                             |
-| **Astro**       | ★★★★☆ Community    | No official renderer ([open issue](https://github.com/storybookjs/storybook/issues/18356)), but the community [`@storybook-astro/framework`](https://github.com/storybook-astro/storybook-astro) renders `.astro` components server-side via the Container API and supports Astro 5–7. Island components (React, Svelte, Lit) work with the official renderers. |
-| **11ty + HTMX** | ★★☆☆☆ Indirect     | 11ty templates (Nunjucks) have no Storybook integration. Pair with Lit components via `@lit-labs/eleventy-plugin-lit` — then use `@storybook/web-components` for those.                                                                                                                                                                                         |
-| **Enhance**     | ★☆☆☆☆ None         | No Storybook integration. Enhance elements are pure functions returning HTML strings — could potentially use `@storybook/server` with a custom renderer, but nothing exists today.                                                                                                                                                                              |
-| **Lit**         | ★★★★★ Native       | `@storybook/web-components` — first-class. Lit components are standard Custom Elements with full Storybook support.                                                                                                                                                                                                                                             |
-| **Stencil**     | ★★★★☆ Good         | Official `@stencil/storybook-plugin`. Well-documented integration for previewing and testing compiled web components.                                                                                                                                                                                                                                           |
-| **Qwik**        | ★★☆☆☆ Experimental | No official integration. Qwik components can be wrapped as web components for basic Storybook usage, but `$()` boundaries and resumability don't translate to Storybook's rendering model.                                                                                                                                                                      |
-| **Remix**       | ★★★★☆ Good         | React path uses React components — works with `@storybook/react`. Route loaders/actions aren't testable in Storybook, but UI components are. Remix 3 (non-React, stable since Oct 2026) has no Storybook support.                                                                                                                                               |
-| **Marko**       | ★☆☆☆☆ None         | No official Storybook adapter. Marko components are compiled `.marko` files with no Storybook renderer. Component isolation testing relies on `@marko/testing-library` (Node.js) rather than a browser-based tool.                                                                                                                                              |
-| **Elena**       | ★☆☆☆☆ None         | No official Storybook adapter. Elena components are Custom Elements tested with Vitest + happy-dom. No browser component sandbox available.                                                                                                                                                                                                                     |
+| Framework              | Storybook Support  | Details                                                                                                                                                                                                                                                                                                                                                         |
+| ---------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Next.js**            | ★★★★★ Native       | `@storybook/nextjs` — first-class. Already configured in this repo.                                                                                                                                                                                                                                                                                             |
+| **Astro**              | ★★★★☆ Community    | No official renderer ([open issue](https://github.com/storybookjs/storybook/issues/18356)), but the community [`@storybook-astro/framework`](https://github.com/storybook-astro/storybook-astro) renders `.astro` components server-side via the Container API and supports Astro 5–7. Island components (React, Svelte, Lit) work with the official renderers. |
+| **11ty + HTMX**        | ★★☆☆☆ Indirect     | 11ty templates (Nunjucks) have no Storybook integration. Pair with Lit components via `@lit-labs/eleventy-plugin-lit` — then use `@storybook/web-components` for those.                                                                                                                                                                                         |
+| **Enhance**            | ★☆☆☆☆ None         | No Storybook integration. Enhance elements are pure functions returning HTML strings — could potentially use `@storybook/server` with a custom renderer, but nothing exists today.                                                                                                                                                                              |
+| **Lit**                | ★★★★★ Native       | `@storybook/web-components` — first-class. Lit components are standard Custom Elements with full Storybook support.                                                                                                                                                                                                                                             |
+| **Stencil**            | ★★★★☆ Good         | Official `@stencil/storybook-plugin`. Well-documented integration for previewing and testing compiled web components.                                                                                                                                                                                                                                           |
+| **Qwik**               | ★★☆☆☆ Experimental | No official integration. Qwik components can be wrapped as web components for basic Storybook usage, but `$()` boundaries and resumability don't translate to Storybook's rendering model.                                                                                                                                                                      |
+| **Remix**              | ★★★★☆ Good         | React path uses React components — works with `@storybook/react`. Route loaders/actions aren't testable in Storybook, but UI components are. Remix 3 (non-React, stable since Oct 2026) has no Storybook support.                                                                                                                                               |
+| **Marko**              | ★☆☆☆☆ None         | No official Storybook adapter. Marko components are compiled `.marko` files with no Storybook renderer. Component isolation testing relies on `@marko/testing-library` (Node.js) rather than a browser-based tool.                                                                                                                                              |
+| **Next.js in Payload** | ★★★★★ Native       | Already configured in this repo (`@storybook/nextjs`).                                                                                                                                                                                                                                                                                                          |
+| **SvelteKit**          | ★★★★★ Native       | Official `@storybook/sveltekit` framework, with SvelteKit module mocks.                                                                                                                                                                                                                                                                                         |
+| **Elena**              | ★☆☆☆☆ None         | No official Storybook adapter. Elena components are Custom Elements tested with Vitest + happy-dom. No browser component sandbox available.                                                                                                                                                                                                                     |
 
 **Key takeaway:** If Storybook is a hard requirement for the component development workflow, **Lit** and **Next.js** have the best support. **Astro** now works end to end through the community `@storybook-astro/framework` package (`.astro` templates and islands), with the risk of relying on a non-official renderer. **11ty + HTMX** would need Lit components for anything that needs Storybook coverage. **Marko**, **Elena**, and **Enhance** have no Storybook integration — testing requires Node.js-based rendering tools instead.
 
@@ -1303,6 +1479,10 @@ Worth revisiting if the ecosystem matures, but not a frontrunner today.
 
 **Elena** has the smallest runtime footprint of any option here (2.6kB, zero transitive runtime deps) and the cleanest progressive enhancement story — HTML loads first, Elena hydrates only where needed, and the `text` capture feature means components work naturally with server-rendered markup. Its `@elenajs/ssr` package plus Eleventy transform integration makes it a natural pairing with 11ty, extending the strongest-scoring option in this evaluation with a capable component layer. The core went 1.0 in mid-2026, but the blockers are still significant: `@elenajs/ssr` is still alpha, agent familiarity is essentially zero, and the ecosystem is tiny. Like Lit, Elena is better evaluated as a **complementary component layer** within a 11ty or Astro site than as a standalone framework choice — and for that role, Lit's maturity, ecosystem, and `@storybook/web-components` support give it a meaningful edge today.
 
+**Next.js inside the Payload app** changes how Next.js should be judged. As a separate site it's the heaviest option. Inside the existing app it adds almost nothing new to maintain, gets the Local API and editor preview for free, and has the best site-specific score (40/40). The costs are React on every page and coupling the public site's uptime and upgrades to the admin's. If the redesign wants an in-page player and rich editor previews, this is the pragmatic pick.
+
+**SvelteKit** is the strongest standalone option once the site-specific criteria count: Next.js-style navigation and layouts, a much smaller runtime, scoped CSS, an official Netlify adapter and official Storybook support. Its weakness for this project is the same as Astro's: content comes over HTTP, and previews need wiring.
+
 ### A hybrid note
 
 These options are not mutually exclusive with the Payload deployment. Payload runs its own Next.js app at `ynotradio-admin.netlify.app`. The public site can be a completely separate project using any of these frameworks, deployed as a separate Netlify site, fetching content from Payload's API. This is already the implied architecture.
@@ -1311,12 +1491,14 @@ These options are not mutually exclusive with the Payload deployment. Payload ru
 
 ## Next Steps
 
-1. **Pick one or two to prototype.** Build the concerts page and one interactive feature (MRM voting or Top 11) in the chosen framework(s). A day of prototyping will reveal more than any evaluation document. As of December 2026 the shortlist is **11ty 3.x + htmx (2.x or 4.x)** and **Astro 7 + `@astrojs/netlify`**, with **Lit 3** for any widget that needs client-side state. Pin to stable releases, not the Build Awesome v4 alpha or a Qwik/Stencil RC.
+1. **Decide on the player.** Does the redesign need an in-page audio player that survives navigation, or is a "Listen Live" link or popup enough? Without an in-page player, prototype **11ty + htmx** and **Astro**. With one, prototype **SvelteKit** and **Next.js in the Payload app** (Astro with `transition:persist` is the fallback).
 
-2. **Validate Netlify deployment.** Deploy the prototype to a Netlify preview site to confirm build times, function behavior, and CDN caching.
+2. **Pick one or two to prototype.** Build the concerts page and one interactive feature (MRM voting or Top 11) in the chosen framework(s). A day of prototyping will reveal more than any evaluation document. Use the pair from step 1, with **Lit 3** for any client-side widget on the 11ty or Astro path. Pin to stable releases (11ty 3.x, htmx 2.x or 4.x, Astro 7, SvelteKit 3), not the Build Awesome v4 alpha or a Qwik/Stencil RC.
 
-3. **Test with real Payload data.** Fetch from the Payload REST API on a preview deploy (read [ENV_FILE_REFERENCE](../ENV_FILE_REFERENCE.md) before pointing anything at a Neon branch). The PHP site now reads only Payload's Postgres, so the prototype and the live site see the same content.
+3. **Validate Netlify deployment.** Deploy the prototype to a Netlify preview site to confirm build times, function behavior, and CDN caching.
 
-4. **Evaluate agent workflow.** Have an agent build a second page in the prototype to assess how well the framework supports AI-assisted development.
+4. **Test with real Payload data.** Fetch from the Payload REST API on a preview deploy (read [ENV_FILE_REFERENCE](../ENV_FILE_REFERENCE.md) before pointing anything at a Neon branch). The PHP site now reads only Payload's Postgres, so the prototype and the live site see the same content.
 
-5. **Re-check in mid-2027.** Things likely to move scores: htmx 4 becoming npm `latest`, Build Awesome v4 going stable, Stencil 5 and Qwik 2 leaving RC, Remix 3 maturing, and whether Astro's Netlify adapter keeps pace under Cloudflare.
+5. **Evaluate agent workflow.** Have an agent build a second page in the prototype to assess how well the framework supports AI-assisted development.
+
+6. **Re-check in mid-2027.** Things likely to move scores: htmx 4 becoming npm `latest`, Build Awesome v4 going stable, Stencil 5 and Qwik 2 leaving RC, Remix 3 maturing, and whether Astro's Netlify adapter keeps pace under Cloudflare.
