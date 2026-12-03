@@ -27,7 +27,7 @@ Ten months on, most of the options have shipped a major release, changed owners,
 
 **Net result:** on the original priorities the top three are unchanged (11ty + HTMX, Astro, Lit as the component layer). Enhance drops from 4th to 5th, and Marko moves past Qwik.
 
-**Added in December 2026:** two options the first version missed, [K. Next.js inside the Payload app](#k-nextjs-inside-the-payload-app) and [L. SvelteKit](#l-sveltekit), plus [site-specific criteria](#site-specific-criteria-added-december-2026) (persistent player, editor preview, live data). With those, Astro, 11ty + HTMX, SvelteKit and Next.js in Payload finish within two points of each other. **Whether the redesign wants an in-page audio player is now the deciding question.** See [Next Steps](#next-steps).
+**Added in December 2026:** two options the first version missed, [K. Next.js inside the Payload app](#k-nextjs-inside-the-payload-app) and [L. SvelteKit](#l-sveltekit), plus [site-specific criteria](#site-specific-criteria-added-december-2026) (persistent player, editor preview, live data). With those, Astro, 11ty + HTMX, SvelteKit and Next.js in Payload finish within two points of each other. **Whether the redesign wants an in-page audio player is now the deciding question.** A new [In-Place Migration](#in-place-migration-iterating-while-php-stays-live) section reviews how Modern Rock Madness was migrated and proposes moving the rest of the site one page at a time behind a proxy to PHP. See [Next Steps](#next-steps).
 
 ---
 
@@ -1489,11 +1489,66 @@ These options are not mutually exclusive with the Payload deployment. Payload ru
 
 ---
 
+## In-Place Migration (Iterating While PHP Stays Live)
+
+Whatever framework wins, the PHP site can't be swapped out in one release. This section looks at what Modern Rock Madness tried in March 2026 and proposes a pattern for the rest of the site.
+
+### What MRM did
+
+| Layer      | Change                                                                                                                                                                                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Data       | PHP read models switched to Payload's Postgres behind `ModernRockMadnessFactory` (#369); tournament config moved from `_mrm_config.php` into Payload (#432).                                                                                               |
+| Components | Three vanilla custom elements in `src/js/components/` (#367): `<mrm-bracket-match>`, `<mrm-scoreboard>`, `<mrm-match-card>`. PHP partials render them with attributes; `mrm-vote-bridge.js` turns their `mrm-vote` events back into the old PHP form POST. |
+| Preview    | `madness_sandbox.php` (#423): a dry-run page editors reach through a signed Payload Preview link. The same mechanism was later reused for the Year End Poll (`src/lib/YearEndPollPreview.php`).                                                            |
+| Tests      | Vitest (`test/legacy-js/`), Storybook stories next to each component, and Playwright specs (`e2e/mrm-*.spec.ts`).                                                                                                                                          |
+
+### How well it worked
+
+**Worked:**
+
+- **Data layer swap.** Fully effective. It became the template for every other collection, and PHP now reads only Postgres.
+- **Iterating on widgets.** The components shipped mid-tournament and took fixes quickly (#454 sponsor names, #476 percentage drift) with tests and stories behind them.
+- **Signed preview.** Editors can try a change before it's public, and the pattern carried over to the Year End Poll.
+
+**Didn't:**
+
+- **It stopped at three widgets.** No other page adopted the pattern, and `src/js/components/` hasn't changed since 2026-03-23. Routing, page shell, auth (Auth0 in PHP) and the vote handler are all still PHP. It modernised parts of one page, not pages.
+- **Duplication instead of reuse.** The Payload admin got React re-implementations (`payload/src/features/mrm-shared/AdminBracketMatch.tsx`, "React equivalent of the `<mrm-bracket-match>` web component", and `AdminScoreboard.tsx`) that stay in sync only through shared CSS class names.
+- **No build or packaging.** Hand-written IIFEs loaded as separate `<script>` tags with `filemtime` cache-busting. The intended entry point, `mrm-components.js`, uses CommonJS `require()`, is never loaded by any page, and is dead code.
+- **Inconsistent encapsulation.** The bracket uses light DOM (to reuse `madness.css`), the card uses Shadow DOM.
+
+**Verdict:** the data migration and preview pattern were effective and are worth repeating. Component-level migration on its own was not: it improved what was already inside a PHP page but never moved a page off PHP, and it created a second implementation for the admin.
+
+### Recommended pattern: page-by-page replacement behind a proxy
+
+Put the new site in front of the domain and move one page (route) at a time, with PHP as the fallback for everything not yet migrated:
+
+1. **The new site answers first.** Point `www.ynotradio.net` at the new site on Netlify and give the PHP host its own name (e.g. `legacy.ynotradio.net`). Anything the new site doesn't serve is proxied to PHP:
+
+   ```
+   # _redirects: Netlify serves the new site's own routes first; everything else goes to PHP
+   /*  https://legacy.ynotradio.net/:splat  200
+   ```
+
+   For Next.js inside the Payload app, the equivalent is a `fallback` rewrite in `next.config.mjs`, which only applies when no Next.js route matches. Migrating a page means adding its route; rolling back means deleting it. Visitors never see a different hostname, so existing URLs keep working. **One prerequisite:** PHP builds absolute URLs, including the Auth0 `redirect_uri`, from `$_SERVER['HTTP_HOST']` (e.g. `src/madness.php`). Behind the proxy that would be the legacy hostname, so PHP needs a configured public host (or to trust `X-Forwarded-Host`) before the switch.
+
+2. **Preview each page before it goes live.** Reuse the MRM sandbox idea: each new page is reachable through Netlify deploy previews and a signed Payload Preview link before its route ships.
+
+3. **Make both sides look the same.** Use the [Chapter 20](20-legacy-css-modernisation.md) design tokens on both sides so a visitor moving between a new page and a PHP page doesn't notice. Match the header and footer early, since every page uses them.
+
+4. **One implementation per widget.** Anything that has to appear on both PHP and new pages during the transition should be a bundled web component (Lit, or the chosen framework's custom-element output) used by the PHP partial, the new site, and the Payload admin, not re-written for each.
+
+5. **Migrate the simplest pages first.** Start with read-only pages (concerts, DJs, schedule, CD of the Week, stories), then pages built from Payload Pages content. Leave Auth0-backed voting (MRM, Top 11, Year End Poll) for last, so the Auth0 sign-in callback stays on PHP until nothing else needs it.
+
+This works with every option in this evaluation, so it doesn't change the scores. It does favour frameworks that can mix static pages with server-rendered and proxied ones on Netlify (all of the top four can).
+
+---
+
 ## Next Steps
 
 1. **Decide on the player.** Does the redesign need an in-page audio player that survives navigation, or is a "Listen Live" link or popup enough? Without an in-page player, prototype **11ty + htmx** and **Astro**. With one, prototype **SvelteKit** and **Next.js in the Payload app** (Astro with `transition:persist` is the fallback).
 
-2. **Pick one or two to prototype.** Build the concerts page and one interactive feature (MRM voting or Top 11) in the chosen framework(s). A day of prototyping will reveal more than any evaluation document. Use the pair from step 1, with **Lit 3** for any client-side widget on the 11ty or Astro path. Pin to stable releases (11ty 3.x, htmx 2.x or 4.x, Astro 7, SvelteKit 3), not the Build Awesome v4 alpha or a Qwik/Stencil RC.
+2. **Pick one or two to prototype.** Build the concerts page and one interactive feature (MRM voting or Top 11) in the chosen framework(s), deployed behind the [PHP proxy](#recommended-pattern-page-by-page-replacement-behind-a-proxy) so the prototype runs alongside the real site. A day of prototyping will reveal more than any evaluation document. Use the pair from step 1, with **Lit 3** for any client-side widget on the 11ty or Astro path. Pin to stable releases (11ty 3.x, htmx 2.x or 4.x, Astro 7, SvelteKit 3), not the Build Awesome v4 alpha or a Qwik/Stencil RC.
 
 3. **Validate Netlify deployment.** Deploy the prototype to a Netlify preview site to confirm build times, function behavior, and CDN caching.
 
