@@ -7429,10 +7429,10 @@ postgres-interval@^1.1.0:
   dependencies:
     xtend "^4.0.0"
 
-postgres@^3.4.9:
-  version "3.4.9"
-  resolved "https://registry.yarnpkg.com/postgres/-/postgres-3.4.9.tgz#8e9a49cecb1b0e7d67a607f32a53ed54b3055271"
-  integrity sha512-GD3qdB0x1z9xgFI6cdRD6xu2Sp2WCOEoe3mtnyB5Ee0XrrL5Pe+e4CCnJrRMnL1zYtRDZmQQVbvOttLnKDLnaw==
+postgres@^4.2.0:
+  version "4.2.0"
+  resolved "https://registry.yarnpkg.com/postgres/-/postgres-4.2.0.tgz#48eed626bc484c399cc2071b64c672d142731e87"
+  integrity sha512-9/HKJPaDuY7bhg97y8aYcTaF9hNAXGu85Fo/TNGnPkVoTGZWLsJNcLmhjv291K4mxC4glRdsfsbV42986JbntQ==
 
 prelude-ls@^1.2.1:
   version "1.2.1"
