@@ -76,6 +76,10 @@ updates:
   - dependency-name: "@types/node"
     update-types:
     - version-update:semver-major
+  # 4.23.x crashes the Payload CLI (undici "Illegal constructor")
+  - dependency-name: "tsx"
+    versions:
+    - ">4.22.4"
   labels:
   - dependencies
   - automated
