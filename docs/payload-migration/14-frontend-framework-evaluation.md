@@ -1542,6 +1542,31 @@ Put the new site in front of the domain and move one page (route) at a time, wit
 
 This works with every option in this evaluation, so it doesn't change the scores. It does favour frameworks that can mix static pages with server-rendered and proxied ones on Netlify (all of the top four can).
 
+### Alternative: one-shot port to Netlify
+
+Move everything to Netlify in one go, with no CSS or component cleanup. Netlify can't run PHP, so this is a port, not a move: every page is rewritten in the target framework but produces the same HTML.
+
+**Size of the PHP site (Dec 2026):** 33 page files (~1,700 lines), 37 partials (~2,100 lines), 2 controllers (~660 lines). The 13 Postgres implementations in `src/models/implementations/` hold about 75 plain SQL queries against Payload's tables. These can be copied nearly unchanged into Node's `pg` client, which is faster and safer than rewriting them as Payload queries. Front-end assets (`src/js`, images, CSS) are copied as-is, and the three `.htaccess` rules (lowercasing, trailing slashes, URLs without `.php`) become Netlify redirects.
+
+| Work                                                                                                                                | Days       |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Shared layout (header, footer, ads, now playing), static files, redirects                                                           | ~1         |
+| ~15 simple pages (static or one query)                                                                                              | 1–2        |
+| ~10 data-heavy pages (home, concerts, schedule, DJs, music, CD of the Week, On Demand, Pages, MRM view, staff picks)                | 2–3        |
+| Interactive pages: Auth0 sign-in, MRM voting + sandbox + signed preview, Top 11 voting, Year End Poll, contact form                 | 4–6        |
+| Parity checks: Playwright suite pointed at the new site, screenshot comparison of every route against PHP, key PHPUnit tests ported | 2–3        |
+| Switchover: DNS, Auth0 callback URLs, environment variables                                                                         | ~1         |
+| **Total (agent-written, maintainer-reviewed)**                                                                                      | **~11–16** |
+
+**Risks:**
+
+- **Email.** The contact form and Year End Poll use PHP `mail()`, which relies on the PHP host's mail server. Netlify has none, so this needs an email provider.
+- **Auth0 sign-in** moves from the PHP SDK to a Node one, and voting must still allow one vote per person.
+- **Timing.** Avoid MRM (March), Top 11 and Year End Poll voting windows.
+- **Rollback** stays cheap if the PHP host is kept running: switching back is a DNS change.
+
+**Compared with page-by-page replacement:** about the same total work, done at once. It needs no proxy and no fix for how PHP builds URLs, but it's one big switchover with an all-or-nothing test pass. Port into the framework you intend to keep, or you'll port twice. Next.js inside the Payload app is the cheapest target (already on Netlify, already connected to Postgres, already in CI); Astro's templates are the closest to PHP for a line-by-line translation.
+
 ---
 
 ## Next Steps
