@@ -36,7 +36,10 @@ class PostgresAd implements Ad {
      */
     private function buildPicUrlCase(): string {
         $cloudinaryBase = $this->getCloudinaryBaseUrl();
-        $transformations = 'c_fill,w_300,h_250,q_auto,f_auto';
+        // c_limit scales the image down to fit the width and keeps its
+        // original proportions (no cropping, no upscaling). 600px wide covers
+        // the sidebar column at 2x pixel density.
+        $transformations = 'c_limit,w_600,q_auto,f_auto';
 
         return "CASE 
             WHEN m.filename IS NOT NULL AND m.filename != '' 

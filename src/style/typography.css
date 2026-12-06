@@ -278,11 +278,10 @@ nav a:hover {
 }
 
 .ads img {
+  display: block;
   float: none;
-  margin-bottom: 10px;
   width: 100%;
   height: auto;
-  aspect-ratio: 1/1;
   margin: 0;
 }
 
