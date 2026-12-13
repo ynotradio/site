@@ -34,6 +34,7 @@ const getSongId = (song: SongRelation): string | null => {
 
 type RowData = {
   song?: SongRelation;
+  tiedWithAbove?: boolean;
 };
 
 type RowLabelProps = {
@@ -94,7 +95,9 @@ const Top11ArrayRowLabel: React.FC<RowLabelProps> = ({ kind }) => {
   const songLabel = formatSongLabel(loadedSong);
   const fallback = `${kind === 'entry' ? 'Entry' : 'Nominee'} ${String(rowNumber + 1).padStart(2, '0')}`;
 
-  return <>{songLabel || fallback}</>;
+  const tie = kind === 'entry' && (rowNumber ?? 0) > 0 && data?.tiedWithAbove ? ' (tied with above)' : '';
+
+  return <>{`${songLabel || fallback}${tie}`}</>;
 };
 
 export const Top11EntryRowLabel: React.FC = () => <Top11ArrayRowLabel kind="entry" />;

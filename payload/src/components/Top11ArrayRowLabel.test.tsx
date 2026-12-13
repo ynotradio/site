@@ -21,6 +21,28 @@ describe('Top11ArrayRowLabel', () => {
     expect(screen.getByText('Kurt Vile — Chance to Bleed')).toBeInTheDocument();
   });
 
+  it('marks an entry tied with the song above', () => {
+    useRowLabel.mockReturnValue({
+      data: { song: { artist: { name: 'Dummy' }, title: 'Mono' }, tiedWithAbove: true },
+      rowNumber: 3,
+    });
+
+    render(<Top11EntryRowLabel />);
+
+    expect(screen.getByText('Dummy — Mono (tied with above)')).toBeInTheDocument();
+  });
+
+  it('ignores a tie flag on the first entry', () => {
+    useRowLabel.mockReturnValue({
+      data: { song: { artist: { name: 'Dummy' }, title: 'Mono' }, tiedWithAbove: true },
+      rowNumber: 0,
+    });
+
+    render(<Top11EntryRowLabel />);
+
+    expect(screen.getByText('Dummy — Mono')).toBeInTheDocument();
+  });
+
   it('falls back to the numbered entry label when the song is empty', () => {
     useRowLabel.mockReturnValue({ data: { song: null }, rowNumber: 1 });
 

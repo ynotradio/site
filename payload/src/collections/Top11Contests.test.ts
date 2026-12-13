@@ -41,17 +41,21 @@ describe('Top11Contests', () => {
     ]);
   });
 
-  it('has entries array with max 11 rows and collapsed song labels', () => {
+  it('has an uncapped entries array with collapsed song labels', () => {
     const entriesField = Top11Contests.fields.find((field) => field.name === 'entries') as {
       type?: string;
       minRows?: number;
       maxRows?: number;
       admin?: { initCollapsed?: boolean; components?: { RowLabel?: string } };
+      validate?: (value: unknown) => true | string;
     };
 
     expect(entriesField.type).toBe('array');
     expect(entriesField.minRows).toBe(1);
-    expect(entriesField.maxRows).toBe(11);
+    expect(entriesField.maxRows).toBeUndefined();
+    const recapWithTies = Array.from({ length: 13 }, (_, i) => ({ song: i + 1 }));
+    expect(entriesField.validate?.(recapWithTies)).toBe(true);
+    expect(entriesField.validate?.([])).toBe('Top 11 contests must have at least 1 entry');
     expect(entriesField.admin?.initCollapsed).toBe(true);
     expect(entriesField.admin?.components?.RowLabel).toContain('Top11EntryRowLabel');
   });
@@ -313,6 +317,36 @@ describe('Top11Contests', () => {
 
       expect(result.entries.map((e) => e.displayOrder)).toEqual([1, 2, 3]);
       expect(result.entries.map((e) => e.song)).toEqual([3, 1, 2]);
+    });
+
+    it('gives tied rows the rank above and skips the next rank', () => {
+      const data = {
+        entries: [
+          { song: 1 },
+          { song: 2 },
+          { song: 3, tiedWithAbove: true },
+          { song: 4 },
+          { song: 5, tiedWithAbove: true },
+          { song: 6, tiedWithAbove: true },
+          { song: 7 },
+        ],
+      };
+
+      const result = renumberHook?.({ data } as never) as {
+        entries: Array<{ displayOrder: number }>;
+      };
+
+      expect(result.entries.map((e) => e.displayOrder)).toEqual([1, 2, 2, 4, 4, 4, 7]);
+    });
+
+    it('ignores a tie flag on the first row', () => {
+      const data = { entries: [{ song: 1, tiedWithAbove: true }, { song: 2 }] };
+
+      const result = renumberHook?.({ data } as never) as {
+        entries: Array<{ displayOrder: number }>;
+      };
+
+      expect(result.entries.map((e) => e.displayOrder)).toEqual([1, 2]);
     });
 
     it('leaves data untouched when entries is not present', () => {

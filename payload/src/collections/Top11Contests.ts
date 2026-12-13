@@ -18,6 +18,7 @@ type ContestEntry = {
   // Hidden field: excluded from reads. Row position in the entries array is
   // the source of truth for display order; see the beforeChange hook below.
   displayOrder?: number;
+  tiedWithAbove?: boolean;
   song: number | { id: number };
   weeklyNote?: unknown;
 };
@@ -111,8 +112,8 @@ const validateContestEntries = (value: unknown): true | string => {
     return 'Entries must be an array';
   }
 
-  if (value.length < 1 || value.length > 11) {
-    return 'Top 11 contests must have between 1 and 11 entries';
+  if (value.length < 1) {
+    return 'Top 11 contests must have at least 1 entry';
   }
 
   const songs = new Set<number>();
@@ -241,17 +242,21 @@ export const Top11Contests: CollectionConfig = {
     beforeChange: [
       ({ data }) => {
         // Editors reorder entries by dragging rows; displayOrder is derived
-        // from row position rather than typed in manually.
+        // from row position rather than typed in manually. A tie shares the
+        // rank of the row above and the next row skips ahead (1, 2, 2, 4).
         if (!data || !Array.isArray(data.entries)) {
           return data;
         }
 
+        let rank = 0;
         return {
           ...data,
-          entries: data.entries.map((entry: Record<string, unknown>, index: number) => ({
-            ...entry,
-            displayOrder: index + 1,
-          })),
+          entries: data.entries.map((entry: Record<string, unknown>, index: number) => {
+            if (index === 0 || !entry.tiedWithAbove) {
+              rank = index + 1;
+            }
+            return { ...entry, displayOrder: rank };
+          }),
         };
       },
       ({ data, originalDoc }) => {
@@ -704,13 +709,21 @@ export const Top11Contests: CollectionConfig = {
       type: 'array',
       required: true,
       minRows: 1,
-      maxRows: 11,
       validate: validateContestEntries,
       fields: [
         {
           name: 'displayOrder',
           type: 'number',
           hidden: true,
+        },
+        {
+          name: 'tiedWithAbove',
+          type: 'checkbox',
+          defaultValue: false,
+          label: 'Tied with the song above',
+          admin: {
+            description: 'Shows both songs as T-5 (for example) and skips the next number.',
+          },
         },
         {
           name: 'song',
