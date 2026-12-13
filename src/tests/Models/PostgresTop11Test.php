@@ -129,6 +129,41 @@ class PostgresTop11Test extends TestCase
         $this->assertSame('July 2, 2026', $titleRow['artist']);
     }
 
+    public function testGetAllLabelsTiedSongsWithT(): void
+    {
+        $contestStmt = $this->stubActiveContest(20);
+
+        $rows = array_map(
+            fn (int $rank) => ['display_order' => $rank, 'artist_name' => "Artist $rank", 'song_title' => 'Song', 'weekly_note' => null],
+            [1, 2, 2, 4, 5, 5, 5, 8]
+        );
+        $entriesSql = null;
+        $entriesStmt = $this->createMock(PDOStatement::class);
+        $entriesStmt->method('execute')->willReturn(true);
+        $entriesStmt->method('fetch')->willReturnOnConsecutiveCalls(...[...$rows, false]);
+
+        $weekOfStmt = $this->createMock(PDOStatement::class);
+        $weekOfStmt->method('execute')->willReturn(true);
+        $weekOfStmt->method('fetch')->willReturn(['week_of' => '2026-12-10', 'status' => 'closed']);
+
+        $priorStmt = $this->createMock(PDOStatement::class);
+        $priorStmt->method('execute')->willReturn(true);
+        $priorStmt->method('fetch')->willReturn(['week_of' => '2026-12-03']);
+
+        $statements = [$contestStmt, $entriesStmt, $weekOfStmt, $priorStmt];
+        $this->mockDb->method('prepare')->willReturnCallback(function (string $sql) use (&$statements, &$entriesSql) {
+            if (count($statements) === 3) {
+                $entriesSql = $sql;
+            }
+            return array_shift($statements);
+        });
+
+        $songs = array_values(array_filter($this->top11->getAll(), fn ($e) => is_string($e['placement'])));
+
+        $this->assertStringContainsString('e.display_order', $entriesSql);
+        $this->assertSame(['1', 'T-2', 'T-2', '4', 'T-5', 'T-5', 'T-5', '8'], array_column($songs, 'placement'));
+    }
+
     public function testGetAllHeadingSkipsDraftContestsForSkippedWeeks(): void
     {
         $contestStmt = $this->stubActiveContest(17);

@@ -80,7 +80,7 @@ class PostgresTop11 implements Top11
         }
 
         $stmt = $this->db->prepare("
-            SELECT c.week_of, e.\"_order\" AS display_order, e.song_id, e.weekly_note,
+            SELECT c.week_of, COALESCE(e.display_order, e.\"_order\") AS display_order, e.song_id, e.weekly_note,
                    s.title AS song_title, a.name AS artist_name
             FROM top11_contests_entries e
             JOIN top11_contests c ON c.id = e._parent_id
@@ -91,18 +91,26 @@ class PostgresTop11 implements Top11
         ");
         $stmt->execute([':id' => $contestId]);
 
-        $entries = [];
+        $rows = [];
         while ($row = $stmt->fetch()) {
+            $rows[] = $row;
+        }
+
+        $rankCounts = array_count_values(array_map(fn ($row) => (int)$row['display_order'], $rows));
+        $entries = [];
+        foreach ($rows as $row) {
+            $rank = (int)$row['display_order'];
             $entries[] = [
-                'placement' => (int)$row['display_order'],
+                'placement' => ($rankCounts[$rank] > 1 ? 'T-' : '') . $rank,
                 'artist' => $row['artist_name'] ?? '',
                 'song' => $row['song_title'] ?? '',
                 'note' => $row['weekly_note'] ? $this->convertLexicalToHtml($row['weekly_note']) : '',
             ];
         }
 
-        // top11.php reads placement 99 as the week-of title row and 98 as
+        // top11.php reads int placement 99 as the week-of title row and 98 as
         // the status row, matching the legacy top11 table's sentinel rows.
+        // Song placements are strings, so a 98th or 99th song can't collide.
         $stmt = $this->db->prepare("SELECT week_of, status FROM top11_contests WHERE id = :id");
         $stmt->execute([':id' => $contestId]);
         $contest = $stmt->fetch();

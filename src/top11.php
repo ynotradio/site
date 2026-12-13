@@ -102,7 +102,7 @@ function renderContestNewsletterOptions() {
       $titleEntry = null;
 
       foreach ($top11Entries as $entry) {
-        if ($entry['placement'] == 99) {
+        if ($entry['placement'] === 99) {
           $titleEntry = $entry;
           break;
         }
@@ -112,7 +112,7 @@ function renderContestNewsletterOptions() {
       echo "<table class='table table-striped table-bordered-horizontal table-condensed no-header table-center'>";
 
       foreach ($top11Entries as $entry) {
-        if ($entry['placement'] != 99 && $entry['placement'] != 98) {
+        if ($entry['placement'] !== 99 && $entry['placement'] !== 98) {
           echo "<tr>\n<td>" . $entry['placement'] . " </td>\n" .
             "<td>" . $entry['artist'] . "</td>\n" .
             "<td>" . $entry['song'] . "</td>\n" .
