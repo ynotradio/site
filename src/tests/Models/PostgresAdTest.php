@@ -172,6 +172,34 @@ class PostgresAdTest extends TestCase
     }
 
     /**
+     * Ad images keep their own proportions: Cloudinary scales them to fit the
+     * width (c_limit) rather than cropping them to a fixed box (c_fill).
+     */
+    public function testGetCurrentScalesImagesWithoutCropping(): void
+    {
+        putenv('CLOUDINARY_CLOUD_NAME=test-cloud');
+
+        $mockStmt = $this->createMock(PDOStatement::class);
+        $mockStmt->method('execute')->willReturn(true);
+        $mockStmt->method('fetchAll')->willReturn([]);
+
+        $this->mockDb->expects($this->once())
+            ->method('prepare')
+            ->with($this->callback(function (string $sql) {
+                return str_contains($sql, 'https://res.cloudinary.com/test-cloud/image/upload/c_limit,w_600,q_auto,f_auto/')
+                    && !str_contains($sql, 'c_fill')
+                    && !str_contains($sql, 'h_250');
+            }))
+            ->willReturn($mockStmt);
+
+        try {
+            $this->ad->getCurrent();
+        } finally {
+            putenv('CLOUDINARY_CLOUD_NAME');
+        }
+    }
+
+    /**
      * Test add throws RuntimeException
      */
     public function testAddThrowsException(): void
