@@ -28,7 +28,8 @@ class PostgresTop11 implements Top11
     /**
      * Resolve the contest to serve: the open contest if one exists, otherwise
      * the most recently created contest (so a just-closed week is still
-     * readable instead of the page going blank between weeks).
+     * readable instead of the page going blank between weeks). Drafts are
+     * editors' work in progress and never public.
      */
     private function getActiveContestId(): ?int
     {
@@ -38,6 +39,7 @@ class PostgresTop11 implements Top11
 
         $stmt = $this->db->prepare("
             SELECT id FROM top11_contests
+            WHERE status <> 'draft'
             ORDER BY (status = 'open') DESC, week_of DESC
             LIMIT 1
         ");

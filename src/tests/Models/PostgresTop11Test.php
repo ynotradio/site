@@ -64,6 +64,21 @@ class PostgresTop11Test extends TestCase
         $this->assertStringContainsString('Vote for your favorites', $result['message']);
     }
 
+    public function testActiveContestNeverPicksADraft(): void
+    {
+        $contestSql = null;
+        $noContestStmt = $this->createMock(PDOStatement::class);
+        $noContestStmt->method('execute')->willReturn(true);
+        $noContestStmt->method('fetch')->willReturn(false);
+        $this->mockDb->method('prepare')->willReturnCallback(function (string $sql) use (&$contestSql, $noContestStmt) {
+            $contestSql ??= $sql;
+            return $noContestStmt;
+        });
+
+        $this->assertSame([], $this->top11->getAll());
+        $this->assertStringContainsString("WHERE status <> 'draft'", $contestSql);
+    }
+
     public function testGetMessageReturnsEmptyWhenNoActiveContest(): void
     {
         $noContestStmt = $this->createMock(PDOStatement::class);
