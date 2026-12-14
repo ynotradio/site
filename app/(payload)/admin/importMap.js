@@ -39,6 +39,7 @@ import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { PostsListHeader as PostsListHeader_bb65c0e3a5c16be042e54d2df483005c } from '../../../payload/src/features/story-order/PostsListHeader'
 import { AutoHeightCodeField as AutoHeightCodeField_1aa46d6aa32d33d399837a233a01863d } from '../../../payload/src/components/fields/AutoHeightCodeField'
 import { CdOfTheWeekListHeader as CdOfTheWeekListHeader_31d0af9ec142dcd6884466a402746e5a } from '../../../payload/src/features/cd-of-the-week-wizard/CdOfTheWeekListHeader'
+import { InlineDateField as InlineDateField_7e2f7f1c4b0d4a6e8a1f2a8f3d3c10a1 } from '../../../payload/src/components/fields/InlineDateField'
 import { PollResultsTab as PollResultsTab_d193c2f1c212685ba85d7d337f39572d } from '../../../payload/src/features/yep-results/PollResultsTab'
 import { NomineeImportField as NomineeImportField_85f46253d58e8d351ae0bab8f8ff6bc9 } from '../../../payload/src/components/fields/NomineeImportField'
 import { default as default_7d1975fbeda1d8728647ed16e51beca1 } from '../../../payload/src/components/YearEndNomineeRowLabel'
@@ -113,6 +114,7 @@ export const importMap = {
   "/payload/src/features/story-order/PostsListHeader#PostsListHeader": PostsListHeader_bb65c0e3a5c16be042e54d2df483005c,
   "/payload/src/components/fields/AutoHeightCodeField#AutoHeightCodeField": AutoHeightCodeField_1aa46d6aa32d33d399837a233a01863d,
   "/payload/src/features/cd-of-the-week-wizard/CdOfTheWeekListHeader#CdOfTheWeekListHeader": CdOfTheWeekListHeader_31d0af9ec142dcd6884466a402746e5a,
+  "/payload/src/components/fields/InlineDateField#InlineDateField": InlineDateField_7e2f7f1c4b0d4a6e8a1f2a8f3d3c10a1,
   "/payload/src/features/yep-results/PollResultsTab#PollResultsTab": PollResultsTab_d193c2f1c212685ba85d7d337f39572d,
   "/payload/src/components/fields/NomineeImportField#NomineeImportField": NomineeImportField_85f46253d58e8d351ae0bab8f8ff6bc9,
   "/payload/src/components/YearEndNomineeRowLabel#default": default_7d1975fbeda1d8728647ed16e51beca1,
