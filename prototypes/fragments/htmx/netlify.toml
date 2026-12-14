@@ -1,0 +1,12 @@
+[build]
+  command = "npm run build"
+  publish = "_site"
+
+# Fragments are fetched by the PHP shell server-side, or by htmx in the
+# browser through the shell's same-origin /fragment.php proxy, so no CORS
+# headers are needed. Cache briefly at the CDN; rebuilds purge it.
+[[headers]]
+  for = "/fragments/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+    X-Fragment-Renderer = "11ty"

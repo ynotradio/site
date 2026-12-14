@@ -7,7 +7,8 @@ const filterLintIgnored = (files) =>
       !f.includes('/.storybook/') &&
       !f.endsWith('next-env.d.ts') &&
       !f.includes('/bin/migrations/') &&
-      !f.includes('/payload/migrations/'),
+      !f.includes('/payload/migrations/') &&
+      !f.includes('/prototypes/'),
   );
 
 export default {
