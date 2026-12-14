@@ -233,6 +233,29 @@ class PostgresTop11Test extends TestCase
         $this->assertSame('July 9, 2026', $titleRow['artist']);
     }
 
+    public function testGetAllHeadingUsesResultsWeekOfWhenSet(): void
+    {
+        $contestStmt = $this->stubActiveContest(22);
+
+        $entriesStmt = $this->createMock(PDOStatement::class);
+        $entriesStmt->method('execute')->willReturn(true);
+        $entriesStmt->method('fetch')->willReturn(false);
+
+        $weekOfStmt = $this->createMock(PDOStatement::class);
+        $weekOfStmt->method('execute')->willReturn(true);
+        $weekOfStmt->method('fetch')->willReturn([
+            'week_of' => '2026-12-24 12:00:00+00',
+            'status' => 'published',
+            'results_week_of' => '2026-12-10T12:00:00+00:00',
+        ]);
+
+        $this->mockDb->expects($this->exactly(3))->method('prepare')
+            ->willReturnOnConsecutiveCalls($contestStmt, $entriesStmt, $weekOfStmt);
+
+        $titleRow = array_values(array_filter($this->top11->getAll(), fn ($e) => $e['placement'] === 99))[0];
+        $this->assertSame('December 10, 2026', $titleRow['artist']);
+    }
+
     public function testGetAllSongsReturnsNomineePoolNotEntries(): void
     {
         $contestStmt = $this->stubActiveContest(1);

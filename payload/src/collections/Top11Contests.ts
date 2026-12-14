@@ -645,6 +645,18 @@ export const Top11Contests: CollectionConfig = {
         },
       ],
     },
+    {
+      name: 'resultsWeekOf',
+      type: 'date',
+      admin: {
+        date: {
+          displayFormat: 'yyyy-MM-dd',
+          pickerAppearance: 'dayOnly',
+        },
+        description:
+          'Date shown in the public "Top 11 @ 11 for ..." heading. Leave blank to use the most recent earlier non-draft contest\'s week.',
+      },
+    },
     slugField({
       useAsSlug: 'weekOf',
       slugify: ({ valueToSlugify }) => formatWeekOfSlug(String(valueToSlugify)),

@@ -113,11 +113,17 @@ class PostgresTop11 implements Top11
         // top11.php reads int placement 99 as the week-of title row and 98 as
         // the status row, matching the legacy top11 table's sentinel rows.
         // Song placements are strings, so a 98th or 99th song can't collide.
-        $stmt = $this->db->prepare("SELECT week_of, status FROM top11_contests WHERE id = :id");
+        // to_jsonb reads results_week_of without erroring if this PHP deploys
+        // before the Netlify build has migrated the column in.
+        $stmt = $this->db->prepare("
+            SELECT week_of, status, to_jsonb(c) ->> 'results_week_of' AS results_week_of
+            FROM top11_contests c WHERE id = :id
+        ");
         $stmt->execute([':id' => $contestId]);
         $contest = $stmt->fetch();
 
-        $entries[] = ['placement' => 99, 'artist' => $this->formatWeekOf($this->getResultsWeekOf($contestId, $contest['week_of'])), 'song' => '', 'note' => ''];
+        $resultsWeekOf = ($contest['results_week_of'] ?? null) ?: $this->getResultsWeekOf($contestId, $contest['week_of']);
+        $entries[] = ['placement' => 99, 'artist' => $this->formatWeekOf($resultsWeekOf), 'song' => '', 'note' => ''];
         $entries[] = ['placement' => 98, 'artist' => $contest['status'] === 'open' ? 'open' : 'closed', 'song' => '', 'note' => ''];
 
         return $entries;
