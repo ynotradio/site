@@ -1316,6 +1316,17 @@ Regardless of framework choice, the CSS approach should lean into modern platfor
 - No Tailwind required (but compatible with all options if you want it)
 - No PostCSS required for new projects (optional for minification)
 
+### Under consideration: Argot
+
+[Argot](https://argot-css.dev/) (`argot-css`, MIT, by Keith J. Grant) is a small build-time toolkit for plain CSS: an `@import` bundler with linting and minifying, a starter `@layer` scaffold, a shared vocabulary of semantic token names, and a palette generator that makes 16 shades from each seed colour. It's an optional helper for the vanilla CSS + tokens approach above, not a framework, so it isn't scored in the comparison matrix.
+
+- ✅ Fits the plan: the output is a plain CSS file, and the scaffold already uses `@layer` and custom properties. Several token names match the sketch above (`--space-*`, `--font-display`, `--font-body`).
+- ✅ Usable in parts. The token names and palette can be generated once and kept as ordinary CSS, with no ongoing dependency.
+- ⚠️ Very new: first published November 2026, `0.2.0` as of 2026-12-23, one main author. Its docs call it beta and say token names may change before 1.0.
+- ⚠️ The processor overlaps with what Astro and SvelteKit already do through Vite. It's most useful with 11ty, which has no bundler. It adds about 70 dev packages (Stylelint, cssnano, PostCSS) and needs Node 22.18+.
+
+**Leaning:** try the token names and palette generator when writing `tokens.css` for the prototype. Leave the processor out unless 11ty wins and needs a CSS build step.
+
 ### Creative Design Enablers
 
 A radio station site should feel alive. Modern CSS enables this without JS:
