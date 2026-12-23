@@ -4,13 +4,13 @@ Testing plan for the PHP and jQuery code in `/src`. Goals: prevent regressions d
 
 ## Current State
 
-| Area | Status |
-|------|--------|
-| PHP linting | ✅ PHP_CodeSniffer in CI (`ci.yml` `php-lint` job) |
-| PHP unit tests | ❌ No PHPUnit configured |
-| JS unit tests | ❌ jQuery scripts not covered by Vitest |
-| E2E tests | ✅ Playwright tests exist for Payload collections and legacy site integration |
-| Vitest | ✅ Configured for TypeScript (migrations, Payload hooks, components) |
+| Area           | Status                                                                        |
+| -------------- | ----------------------------------------------------------------------------- |
+| PHP linting    | ✅ PHP_CodeSniffer in CI (`ci.yml` `php-lint` job)                            |
+| PHP unit tests | ❌ No PHPUnit configured                                                      |
+| JS unit tests  | ❌ jQuery scripts not covered by Vitest                                       |
+| E2E tests      | ✅ Playwright tests exist for Payload collections and legacy site integration |
+| Vitest         | ✅ Configured for TypeScript (migrations, Payload hooks, components)          |
 
 ### Codebase Characteristics
 
@@ -22,12 +22,12 @@ Testing plan for the PHP and jQuery code in `/src`. Goals: prevent regressions d
 
 ## Framework Choices
 
-| Layer | Framework | Rationale |
-|-------|-----------|-----------|
-| PHP unit tests | **PHPUnit 9.x** | Last version supporting PHP 7.4. Industry standard. |
-| JS unit tests | **Vitest + jsdom** | Already configured in the project. Future-aligned. |
-| Integration / interaction | **Playwright** | Already in use. Handles Auth0 flows, Docker services, DB state. |
-| Component stories | **Storybook** | Already configured. For new React components during migration. |
+| Layer                     | Framework          | Rationale                                                       |
+| ------------------------- | ------------------ | --------------------------------------------------------------- |
+| PHP unit tests            | **PHPUnit 9.x**    | Last version supporting PHP 7.4. Industry standard.             |
+| JS unit tests             | **Vitest + jsdom** | Already configured in the project. Future-aligned.              |
+| Integration / interaction | **Playwright**     | Already in use. Handles Auth0 flows, Docker services, DB state. |
+| Component stories         | **Storybook**      | Already configured. For new React components during migration.  |
 
 ## Scope
 
@@ -41,40 +41,40 @@ These are the most complex interactive features and migration candidates.
 
 **PHP — unit-testable pure logic (extract or test in-place):**
 
-| Method | Location | What It Does |
-|--------|----------|-------------|
-| `calculateVotePercentage($v1, $v2, $display)` | `SqlModernRockMadness` | Returns formatted percentage string |
-| `isMatchTied($match)` | `SqlModernRockMadness` | Compares vote counts |
-| `getTournamentYear($startDate)` | `SqlModernRockMadness` | Parses year from date string |
-| `getTimelineData($startDate)` | `SqlModernRockMadness` | Calculates round dates from start date |
-| `getTournamentDates($startDate)` | `SqlModernRockMadness` | Detailed date math for tournament schedule |
-| `getMatchStatus($matchId)` | `SqlModernRockMadness` | Date comparison → 'early', 'running', 'over' |
+| Method                                        | Location               | What It Does                                 |
+| --------------------------------------------- | ---------------------- | -------------------------------------------- |
+| `calculateVotePercentage($v1, $v2, $display)` | `SqlModernRockMadness` | Returns formatted percentage string          |
+| `isMatchTied($match)`                         | `SqlModernRockMadness` | Compares vote counts                         |
+| `getTournamentYear($startDate)`               | `SqlModernRockMadness` | Parses year from date string                 |
+| `getTimelineData($startDate)`                 | `SqlModernRockMadness` | Calculates round dates from start date       |
+| `getTournamentDates($startDate)`              | `SqlModernRockMadness` | Detailed date math for tournament schedule   |
+| `getMatchStatus($matchId)`                    | `SqlModernRockMadness` | Date comparison → 'early', 'running', 'over' |
 
 **PHP — mock-based tests (PHPUnit with mocked `\mysqli`):**
 
-| Target | What to Test |
-|--------|-------------|
-| `MadnessController::processVote()` | Vote recording, duplicate prevention, Auth0 email handling |
-| `MadnessController::getChampionData()` | Champion lookup, tournament-over logic |
-| `MadnessAdminController::closeMatch()` | Match closing, winner determination |
-| `MadnessAdminController::getTimerOrVs()` | Timer vs. "VS" display logic |
+| Target                                   | What to Test                                               |
+| ---------------------------------------- | ---------------------------------------------------------- |
+| `MadnessController::processVote()`       | Vote recording, duplicate prevention, Auth0 email handling |
+| `MadnessController::getChampionData()`   | Champion lookup, tournament-over logic                     |
+| `MadnessAdminController::closeMatch()`   | Match closing, winner determination                        |
+| `MadnessAdminController::getTimerOrVs()` | Timer vs. "VS" display logic                               |
 
 **JS — Vitest with jsdom:**
 
-| Function | File | Testability |
-|----------|------|-------------|
-| `Madness.displayDiffFormat(diff)` | `countdown.js` | ✅ Testable as-is (pure math) |
-| `Madness.startTimer(endtime, timer)` | `countdown.js` | Needs `vi.useFakeTimers()` + minimal DOM |
-| `AdminMadness.vote(form)` | `admin_madness.js` | Needs jQuery mock + fetch/XHR mock |
+| Function                             | File               | Testability                              |
+| ------------------------------------ | ------------------ | ---------------------------------------- |
+| `Madness.displayDiffFormat(diff)`    | `countdown.js`     | ✅ Testable as-is (pure math)            |
+| `Madness.startTimer(endtime, timer)` | `countdown.js`     | Needs `vi.useFakeTimers()` + minimal DOM |
+| `AdminMadness.vote(form)`            | `admin_madness.js` | Needs jQuery mock + fetch/XHR mock       |
 
 **Playwright — interactive flows:**
 
-| Scenario | Notes |
-|----------|-------|
-| Vote in active match | Requires Auth0 login, active match in DB, time mocking |
-| View bracket display | Visual verification of bracket rendering |
-| Admin: close match, advance winner | Multi-step admin workflow |
-| Countdown timer behavior | Time-sensitive; use `page.clock` API |
+| Scenario                           | Notes                                                  |
+| ---------------------------------- | ------------------------------------------------------ |
+| Vote in active match               | Requires Auth0 login, active match in DB, time mocking |
+| View bracket display               | Visual verification of bracket rendering               |
+| Admin: close match, advance winner | Multi-step admin workflow                              |
+| Countdown timer behavior           | Time-sensitive; use `page.clock` API                   |
 
 **Recommended refactors (small):**
 
@@ -87,26 +87,26 @@ These are the most complex interactive features and migration candidates.
 
 **PHP — mock-based tests:**
 
-| Target | What to Test |
-|--------|-------------|
-| `SqlTop11::hasUserVotedThisWeek()` | Duplicate vote prevention per voting period |
-| `SqlTop11::getCurrentVotingWeek()` | Voting period identifier generation |
-| `_top11_save.php` logic | Vote processing, write-in handling, contestant saving |
+| Target                             | What to Test                                          |
+| ---------------------------------- | ----------------------------------------------------- |
+| `SqlTop11::hasUserVotedThisWeek()` | Duplicate vote prevention per voting period           |
+| `SqlTop11::getCurrentVotingWeek()` | Voting period identifier generation                   |
+| `_top11_save.php` logic            | Vote processing, write-in handling, contestant saving |
 
 **JS — Vitest with jsdom:**
 
-| Function | File | Testability |
-|----------|------|-------------|
+| Function                                  | File                  | Testability                                                     |
+| ----------------------------------------- | --------------------- | --------------------------------------------------------------- |
 | Top11 write-in toggle (`#top11_write_in`) | `common_functions.js` | Checkbox enables/disables text field. Needs jQuery + DOM setup. |
 
 **Playwright — interactive flows:**
 
-| Scenario | Notes |
-|----------|-------|
+| Scenario                      | Notes                                     |
+| ----------------------------- | ----------------------------------------- |
 | Submit votes for Top 11 songs | Auth0 login, checkbox selection, write-in |
-| Duplicate vote prevention | Vote once, try again in same period |
-| Admin: pick random winner | Requires seeded contestants |
-| Admin: toggle voting status | Open/close voting |
+| Duplicate vote prevention     | Vote once, try again in same period       |
+| Admin: pick random winner     | Requires seeded contestants               |
+| Admin: toggle voting status   | Open/close voting                         |
 
 **Recommended refactors (small):**
 
@@ -118,38 +118,38 @@ These are the most complex interactive features and migration candidates.
 
 **PHP — unit-testable pure logic:**
 
-| Method | Location | What It Does |
-|--------|----------|-------------|
-| `formatPollHeader($pollName, $category)` | `SqlYearEndPoll` | String formatting |
-| `formatPollName($pollName)` | `SqlYearEndPoll` | Display name transformation |
-| `getMaxPicks($pollName)` | `SqlYearEndPoll` | Lookup table returning max picks per category |
+| Method                                   | Location         | What It Does                                  |
+| ---------------------------------------- | ---------------- | --------------------------------------------- |
+| `formatPollHeader($pollName, $category)` | `SqlYearEndPoll` | String formatting                             |
+| `formatPollName($pollName)`              | `SqlYearEndPoll` | Display name transformation                   |
+| `getMaxPicks($pollName)`                 | `SqlYearEndPoll` | Lookup table returning max picks per category |
 
 **PHP — mock-based tests:**
 
-| Target | What to Test |
-|--------|-------------|
-| `YearEndPollController::processVotes()` | Orchestrates voting across model calls |
+| Target                                         | What to Test                            |
+| ---------------------------------------------- | --------------------------------------- |
+| `YearEndPollController::processVotes()`        | Orchestrates voting across model calls  |
 | `YearEndPollController::processContestEntry()` | Contest entry with duplicate prevention |
-| `YearEndPollController::getPollClass()` | CSS class determination logic |
-| `SqlYearEndPoll::canEnterContest()` | IP/email/phone dedup checks |
+| `YearEndPollController::getPollClass()`        | CSS class determination logic           |
+| `SqlYearEndPoll::canEnterContest()`            | IP/email/phone dedup checks             |
 
 **JS — Vitest with jsdom:**
 
-| Function | File | Testability |
-|----------|------|-------------|
-| `errorMessage(numberOfChecked, max)` | `yr_end_poll.js` | ✅ Pure function, testable as-is |
-| `enableSubmit()` | `year_end_poll.js` | Checkbox count validation. Needs jQuery + DOM. |
-| `formValidator()` | `year_end_poll.js` | Contest form field validation. Needs jQuery + DOM. |
-| `otherWatcher()` | `year_end_poll.js` / `yr_end_poll.js` | Write-in toggle (both files have versions). Needs jQuery + DOM. |
+| Function                             | File                                  | Testability                                                     |
+| ------------------------------------ | ------------------------------------- | --------------------------------------------------------------- |
+| `errorMessage(numberOfChecked, max)` | `yr_end_poll.js`                      | ✅ Pure function, testable as-is                                |
+| `enableSubmit()`                     | `year_end_poll.js`                    | Checkbox count validation. Needs jQuery + DOM.                  |
+| `formValidator()`                    | `year_end_poll.js`                    | Contest form field validation. Needs jQuery + DOM.              |
+| `otherWatcher()`                     | `year_end_poll.js` / `yr_end_poll.js` | Write-in toggle (both files have versions). Needs jQuery + DOM. |
 
 **Playwright — interactive flows:**
 
-| Scenario | Notes |
-|----------|-------|
-| Vote in each poll category | 12 categories with different max picks |
-| Submit contest entry | Name, email, phone validation |
-| Duplicate contest prevention | Same IP/email/phone blocked |
-| View staff picks page | Visual verification |
+| Scenario                     | Notes                                  |
+| ---------------------------- | -------------------------------------- |
+| Vote in each poll category   | 12 categories with different max picks |
+| Submit contest entry         | Name, email, phone validation          |
+| Duplicate contest prevention | Same IP/email/phone blocked            |
+| View staff picks page        | Visual verification                    |
 
 ### Priority 2: Other Complex Listener-Facing Features
 
@@ -178,26 +178,26 @@ Event listing with "SOLD OUT" status and ticket links.
 
 **PHP — `main_fns.php` utility functions:**
 
-| Function | Testability | Notes |
-|----------|-------------|-------|
-| `format($text)` | ✅ Pure function | Text formatting with HTML line breaks |
-| `on_air()` | Moderate | Uses `ScheduleFactory` — can mock |
-| `validate_user()` | ⚠️ SQL injection risk | Needs refactoring before testing; has security vulnerability |
-| `open_db()` | Low | Environment-dependent |
-| `login_check()` / `logoff()` | Low | Session/cookie manipulation |
+| Function                     | Testability           | Notes                                                        |
+| ---------------------------- | --------------------- | ------------------------------------------------------------ |
+| `format($text)`              | ✅ Pure function      | Text formatting with HTML line breaks                        |
+| `on_air()`                   | Moderate              | Uses `ScheduleFactory` — can mock                            |
+| `validate_user()`            | ⚠️ SQL injection risk | Needs refactoring before testing; has security vulnerability |
+| `open_db()`                  | Low                   | Environment-dependent                                        |
+| `login_check()` / `logoff()` | Low                   | Session/cookie manipulation                                  |
 
 **PHP — `FeatureManager`:**
 
-| Method | Testability | Notes |
-|--------|-------------|-------|
+| Method                | Testability        | Notes                                          |
+| --------------------- | ------------------ | ---------------------------------------------- |
 | `isEnabled($feature)` | ✅ Highly testable | Config lookup, env var checking. No DB needed. |
 
 **JS — `common_functions.js`:**
 
-| Function | Testability | Notes |
-|----------|-------------|-------|
-| `setDays()` | Moderate | Populates day dropdown based on month/year. Needs DOM. |
-| `checkForm()` | Moderate | Concatenates date fields. Needs DOM. |
+| Function      | Testability | Notes                                                  |
+| ------------- | ----------- | ------------------------------------------------------ |
+| `setDays()`   | Moderate    | Populates day dropdown based on month/year. Needs DOM. |
+| `checkForm()` | Moderate    | Concatenates date fields. Needs DOM.                   |
 
 ### Out of Scope
 
@@ -332,14 +332,13 @@ coverage: {
 
 These areas are too tightly coupled for unit testing without major rewrites. Test with Playwright instead:
 
-| Area | Reason | Playwright Approach |
-|------|--------|-------------------|
-| `MadnessAdminController::displayMatchesByRound()` | Deeply nested echo + conditional logic | Admin panel E2E test |
-| `_top11_save.php` vote processing | Inline PHP in partial, globals, sessions | Vote submission E2E test |
-| `main_fns.php::validate_user()` | SQL injection risk + session coupling | Auth flow E2E test |
-| `admin_madness.js` AJAX voting | jQuery `.load()` + AJAX POST | Admin voting E2E test |
-| `deejay-sort.js` drag-and-drop | jQuery UI Sortable dependency | Playwright drag-and-drop |
-| `init.js` date/time pickers | jQuery plugin initialization | Playwright form interaction |
+| Area                                              | Reason                                   | Playwright Approach      |
+| ------------------------------------------------- | ---------------------------------------- | ------------------------ |
+| `MadnessAdminController::displayMatchesByRound()` | Deeply nested echo + conditional logic   | Admin panel E2E test     |
+| `_top11_save.php` vote processing                 | Inline PHP in partial, globals, sessions | Vote submission E2E test |
+| `main_fns.php::validate_user()`                   | SQL injection risk + session coupling    | Auth flow E2E test       |
+| `admin_madness.js` AJAX voting                    | jQuery `.load()` + AJAX POST             | Admin voting E2E test    |
+| `deejay-sort.js` drag-and-drop                    | jQuery UI Sortable dependency            | Playwright drag-and-drop |
 
 ## File Structure
 
