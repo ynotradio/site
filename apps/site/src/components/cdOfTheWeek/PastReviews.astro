@@ -1,0 +1,45 @@
+---
+import type { PastReview } from '../../content/cdOfTheWeek';
+
+interface Props {
+  reviews: PastReview[];
+}
+
+const { reviews } = Astro.props;
+---
+
+<ul>
+  {
+    reviews.map(({ id, album }) => (
+      <li>
+        <a class="past_review" href={`/cdoftheweek?id=${id}`}>
+          <img
+            src={album.coverUrl || undefined}
+            alt={`${album.artist} - ${album.title}`}
+            width="100"
+            height="100"
+            loading="lazy"
+          />
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 100px);
+    justify-content: center;
+    gap: 6px 4px;
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  img {
+    display: block;
+    object-fit: cover;
+  }
+</style>
