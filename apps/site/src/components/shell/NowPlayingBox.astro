@@ -40,9 +40,9 @@ const { available, current, recent } = Astro.props.nowPlaying;
     position: relative;
     top: -130px;
     left: 470px;
-    box-sizing: content-box;
-    width: 421px;
-    height: 105px;
+    box-sizing: border-box;
+    width: 445px;
+    height: 125px;
     padding: 10px 12px;
     overflow: hidden;
     vertical-align: bottom;
@@ -55,6 +55,7 @@ const { available, current, recent } = Astro.props.nowPlaying;
   .now-playing img,
   .placeholder {
     flex-shrink: 0;
+    box-sizing: content-box;
     width: 90px;
     min-width: 0;
     height: 90px;

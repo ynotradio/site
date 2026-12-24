@@ -18,5 +18,8 @@ export const Default: StoryObj<typeof HeaderBanner> = {
     const map = canvasElement.querySelector('map');
     await expect(banner?.useMap).toBe(`#${map?.name}`);
     await expect(map?.areas).toHaveLength(6);
+
+    const box = canvasElement.querySelector('[data-live="box"]')?.getBoundingClientRect();
+    await expect(box?.bottom).toBeLessThan(banner?.getBoundingClientRect().bottom ?? 0);
   },
 };
