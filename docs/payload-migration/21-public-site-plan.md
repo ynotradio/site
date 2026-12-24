@@ -61,6 +61,6 @@ Unported pages will be proxied to PHP, so PHP needs these first:
 - A configured public host in place of `$_SERVER['HTTP_HOST']`, and `UseCanonicalName On` in Apache.
 - The client IP from `X-Nf-Client-Connection-Ip`, trusted only after verifying Netlify's signed proxy header (`x-nf-sign`).
 
-## Open questions
+## Out of scope for now
 
-- Does the site need an in-page audio player that keeps playing across navigation? Astro can do it with `<ClientRouter />` and `transition:persist`. The default is to keep "Listen Live" as a link.
+- **In-page audio player.** "Listen Live" stays a link to Live365's player. If that changes, Astro can keep a player going across navigation with `<ClientRouter />` and `transition:persist`.
