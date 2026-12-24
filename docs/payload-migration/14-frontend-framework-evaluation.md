@@ -2,7 +2,7 @@
 
 **Purpose:** Evaluate frameworks for the public-facing site redesign (Phase 2).  
 **Date:** February 2026, revised December 2026  
-**Status:** 🔲 Evaluation — no decision made yet
+**Status:** Decided December 2026: **Astro**, reading content through Payload's **Local API**. The plan is in [Chapter 21](21-public-site-plan.md). The comparison below is kept as the record behind that choice.
 
 ---
 
@@ -1492,11 +1492,11 @@ Worth revisiting if the ecosystem matures, but not a frontrunner today.
 
 **Next.js inside the Payload app** changes how Next.js should be judged. As a separate site it's the heaviest option. Inside the existing app it adds almost nothing new to maintain, gets the Local API and editor preview for free, and has the best site-specific score (40/40). The costs are React on every page and coupling the public site's uptime and upgrades to the admin's. If the redesign wants an in-page player and rich editor previews, this is the pragmatic pick.
 
-**SvelteKit** is the strongest standalone option once the site-specific criteria count: Next.js-style navigation and layouts, a much smaller runtime, scoped CSS, an official Netlify adapter and official Storybook support. Its weakness for this project is the same as Astro's: content comes over HTTP, and previews need wiring.
+**SvelteKit** is the strongest standalone option once the site-specific criteria count: Next.js-style navigation and layouts, a much smaller runtime, scoped CSS, an official Netlify adapter and official Storybook support. Its weakness for this project is the same as Astro's: previews need wiring.
 
 ### A hybrid note
 
-These options are not mutually exclusive with the Payload deployment. Payload runs its own Next.js app at `ynotradio-admin.netlify.app`. The public site can be a completely separate project using any of these frameworks, deployed as a separate Netlify site, fetching content from Payload's API. This is already the implied architecture.
+These options are not mutually exclusive with the Payload deployment. Payload runs its own Next.js app at `ynotradio-admin.netlify.app`. The public site can be a completely separate project using any of these frameworks, deployed as a separate Netlify site. A server-rendered site in the same repo can also use the Local API by importing the Payload config, as Payload's [Astro example](https://github.com/payloadcms/payload/tree/main/examples/astro) does. That is the chosen architecture ([Chapter 21](21-public-site-plan.md)).
 
 ---
 
@@ -1590,20 +1590,10 @@ Adapted from Alex Russell's [Contemporary Web Architecture Repair Playbook](http
 - **Test on a cheap Android phone**, not only a laptop.
 - **Check session length before choosing client-side navigation.** The article's rule of thumb: if most sessions have fewer than ten navigations, plan a path away from SPA technology. This bears directly on the in-page player question below.
 
-**Suggested default:** keep "Listen Live" as a link or popup and prototype Astro and 11ty + HTMX, unless analytics show long sessions or an in-page player is a firm requirement.
+**Default:** keep "Listen Live" as a link or popup, unless analytics show long sessions or an in-page player is a firm requirement.
 
 ---
 
 ## Next Steps
 
-1. **Decide on the player.** Does the redesign need an in-page audio player that survives navigation, or is a "Listen Live" link or popup enough? Check session length in analytics first (see [JavaScript Guidelines](#javascript-guidelines-for-the-redesign)). Without an in-page player, prototype **11ty + htmx** and **Astro**. With one, prototype **SvelteKit** and **Next.js in the Payload app** (Astro with `transition:persist` is the fallback).
-
-2. **Pick one or two to prototype.** Build the concerts page and one interactive feature (MRM voting or Top 11) in the chosen framework(s), deployed behind the [PHP proxy](#recommended-pattern-page-by-page-replacement-behind-a-proxy) so the prototype runs alongside the real site. A day of prototyping will reveal more than any evaluation document. Use the pair from step 1, with **Lit 3** for any client-side widget on the 11ty or Astro path. Pin to stable releases (11ty 3.x, htmx 2.x or 4.x, Astro 7, SvelteKit 3), not the Build Awesome v4 alpha or a Qwik/Stencil RC.
-
-3. **Validate Netlify deployment.** Deploy the prototype to a Netlify preview site to confirm build times, function behavior, and CDN caching.
-
-4. **Test with real Payload data.** Fetch from the Payload REST API on a preview deploy (read [ENV_FILE_REFERENCE](../ENV_FILE_REFERENCE.md) before pointing anything at a Neon branch). The PHP site now reads only Payload's Postgres, so the prototype and the live site see the same content.
-
-5. **Evaluate agent workflow.** Have an agent build a second page in the prototype to assess how well the framework supports AI-assisted development.
-
-6. **Re-check in mid-2027.** Things likely to move scores: htmx 4 becoming npm `latest`, Build Awesome v4 going stable, Stencil 5 and Qwik 2 leaving RC, Remix 3 maturing, and whether Astro's Netlify adapter keeps pace under Cloudflare.
+The framework is chosen, so the remaining work is in [Chapter 21](21-public-site-plan.md#steps), starting with a `/concerts` spike in Astro.

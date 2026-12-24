@@ -1,6 +1,6 @@
 # Project Status - Y-Not Radio Site
 
-**Last Updated:** November 2026
+**Last Updated:** December 2026
 
 ## Current State
 
@@ -35,7 +35,7 @@ The legacy PHP public site remains in production. All editorial content lives in
 ## Remaining Work
 
 1. Move the e2e docker stack and specs off MySQL, then shut down the production MySQL server after a final dump.
-2. Build the future public-site redesign when ready.
+2. Build the public site as a separate Astro app that reads through Payload's Local API, in an Nx monorepo. See [Chapter 21](payload-migration/21-public-site-plan.md). An interim `/concerts` page in the Payload app is live behind a login at `next.ynotradio.net` (#973).
 
 ## Current Admin URLs
 
