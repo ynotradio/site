@@ -12,7 +12,7 @@ This follows Payload's [official Astro example](https://github.com/payloadcms/pa
 
 It replaces two earlier directions:
 
-- **Public pages inside the Payload app** (`app/(site)`, #973). This is live at `next.ynotradio.net` as an interim step. Don't add pages to it.
+- **Public pages inside the Payload app** (`app/(site)`, #973). Removed once `apps/site` had the same page.
 - **PHP shell with Astro or 11ty + htmx fragments** (#969). Not going ahead.
 
 The full framework comparison is in [Chapter 14](14-frontend-framework-evaluation.md).
@@ -37,12 +37,18 @@ src/          PHP, until it is retired (Chapter 17)
 
 1. **Spike: done, it works.** `/concerts` ran in Astro 7 on Netlify through the Local API with a read-only database login. 53 of 54 rows matched PHP. See [Spike results](#spike-results).
 2. **Nx and Yarn workspaces: done.** The admin stays at the root, so CI, Docker and Netlify paths don't change. `yarn nx run-many -t lint test` runs every app. Nx Cloud and analytics are off in `nx.json`.
-3. **`apps/site`: done.** It has the page shell and `/concerts`. [`apps/site/README.md`](../../apps/site/README.md) covers how to add a page and compare it with PHP.
-4. **Separate Netlify project.** Move `next.ynotradio.net` to it.
-5. **Remove `app/(site)`** from the admin, and drop `next.ynotradio.net` from the admin project's `PAYLOAD_CSRF`.
+3. **`apps/site`: done.** It has the page shell and the pages listed under [Pages](#pages). [`apps/site/README.md`](../../apps/site/README.md) covers how to add a page and compare it with PHP.
+4. **Separate Netlify project.** `apps/site/netlify.toml` is ready. Create the project and move `next.ynotradio.net` to it.
+5. **Remove `app/(site)` from the admin: done.** Once `next.ynotradio.net` has moved, drop it from the admin project's `PAYLOAD_CSRF`.
 6. **Move the admin to `apps/admin`.** This touches CI, the Dockerfiles, `bin/` and `netlify.toml`.
 
-Then migrate pages in the order given in [Chapter 14](14-frontend-framework-evaluation.md#recommended-pattern-page-by-page-replacement-behind-a-proxy): read-only pages first, Auth0-backed voting last.
+## Pages
+
+Migrate them in the order given in [Chapter 14](14-frontend-framework-evaluation.md#recommended-pattern-page-by-page-replacement-behind-a-proxy): read-only pages first, Auth0-backed voting last.
+
+- **Ported:** concerts, DeeJays, schedule, CD of the Week, About, Mobile, Y-Mail.
+- **Next, read-only:** New Music, On Demand, the custom pages (Donate, Contests and others), year-end results, home.
+- **Later:** Contact (sends email), Top 11, Modern Rock Madness and the year-end poll (voting).
 
 ## Spike results
 
