@@ -1,0 +1,13 @@
+---
+import type { Page } from '../../content/pages';
+import PageHeading from './PageHeading.astro';
+
+interface Props {
+  page: Page;
+}
+
+const { title, bannerUrl, centerTitle, bodyHtml } = Astro.props.page;
+---
+
+<PageHeading title={title} bannerUrl={bannerUrl} centerTitle={centerTitle} />
+<Fragment set:html={bodyHtml} />

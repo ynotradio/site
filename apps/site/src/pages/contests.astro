@@ -1,0 +1,9 @@
+---
+import { getPage } from '../content/pages';
+import CustomPageLayout from '../layouts/CustomPageLayout.astro';
+
+const page = await getPage('contests');
+if (!page) Astro.response.status = 404;
+---
+
+<CustomPageLayout page={page} />

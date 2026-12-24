@@ -1,0 +1,17 @@
+---
+import type { Page } from '../../content/pages';
+
+type Props = Pick<Page, 'title' | 'bannerUrl' | 'centerTitle'>;
+
+const { title, bannerUrl, centerTitle } = Astro.props;
+---
+
+<h1 class:list={[{ center: centerTitle }]}>
+  {bannerUrl ? <img src={bannerUrl} alt={title} width="685" /> : title}
+</h1>
+
+<style>
+  img {
+    max-width: 100%;
+  }
+</style>

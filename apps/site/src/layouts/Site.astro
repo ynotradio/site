@@ -10,9 +10,10 @@ import { LEGACY_SITE_URL } from '../lib/site';
 
 interface Props {
   title: string;
+  sidebar?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, sidebar = true } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '');
 
 // The header and sidebar are extras: a failed query there shouldn't take the page down.
@@ -45,8 +46,14 @@ const [onAir, ads, nowPlaying] = await Promise.all([
     <div id="container">
       <SiteHeader path={path} onAir={onAir} nowPlaying={nowPlaying} />
       <div class="row">
-        <main class="nine columns content"><slot /></main>
-        <div class="three columns"><SiteSidebar ads={ads} /></div>
+        <main class={`${sidebar ? 'nine' : 'twelve'} columns content`}><slot /></main>
+        {
+          sidebar && (
+            <div class="three columns">
+              <SiteSidebar ads={ads} />
+            </div>
+          )
+        }
       </div>
       <slot name="full-width" />
     </div>
