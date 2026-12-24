@@ -1,0 +1,12 @@
+---
+import type { Episode } from '../../content/onDemand';
+import EpisodeRow from './EpisodeRow.astro';
+
+interface Props {
+  episodes: Episode[];
+}
+---
+
+<table class="ondemand">
+  <tbody>{Astro.props.episodes.map((episode) => <EpisodeRow episode={episode} />)}</tbody>
+</table>
