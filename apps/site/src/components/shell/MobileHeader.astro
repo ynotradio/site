@@ -22,3 +22,10 @@ const { onAir, nowPlaying } = Astro.props;
   <RecentlyPlayed tracks={nowPlaying.recent} />
   <NowPlayingMarquee nowPlaying={nowPlaying} />
 </div>
+
+<style>
+  /* The PHP site's quirks mode leaves no gap under the logo. */
+  .header-mobile__brand {
+    line-height: 0;
+  }
+</style>
