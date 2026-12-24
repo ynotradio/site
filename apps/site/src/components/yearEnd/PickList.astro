@@ -1,0 +1,34 @@
+---
+import type { Pick } from '../../content/staffPicks';
+
+interface Props {
+  kind: 'Songs' | 'Albums';
+  picks: Pick[];
+}
+
+const { kind, picks } = Astro.props;
+---
+
+{
+  picks.length > 0 && (
+    <>
+      <h3>
+        <u>
+          Top {picks.length} {kind}
+        </u>
+      </h3>
+      <ol>
+        {picks.map(({ artist, title }) =>
+          kind === 'Songs' ? (
+            <li>{`${artist && `${artist} `}"${title}"`}</li>
+          ) : (
+            <li>
+              {artist && `${artist} - `}
+              <i>{title}</i>
+            </li>
+          ),
+        )}
+      </ol>
+    </>
+  )
+}

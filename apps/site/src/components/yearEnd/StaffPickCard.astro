@@ -1,0 +1,65 @@
+---
+import type { StaffPick } from '../../content/staffPicks';
+import PickList from './PickList.astro';
+
+interface Props {
+  pick: StaffPick;
+}
+
+const { name, showName, details, songs, albums, playerUrls } = Astro.props.pick;
+---
+
+<table class="year_end_staff_pick">
+  <tbody>
+    <tr>
+      <td colspan="2" class="bottom-spacer_20">
+        <div class="who">
+          <strong>{name}{showName && <><br /><em>{showName}</em></>}</strong>
+        </div>
+        <div class="details">
+          <strong>{details.map((line, i) => <>{i > 0 && <br />}{line}</>)}</strong>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td><PickList kind="Songs" picks={songs} /></td>
+      <td>
+        <PickList kind="Albums" picks={albums} />
+        {
+          playerUrls.map((url, i) => (
+            <iframe
+              title={`Listen to ${name}'s picks${i ? ` (${i + 1})` : ''}`}
+              src={url}
+              height="60"
+              loading="lazy"
+              allow="autoplay; encrypted-media; fullscreen"
+            />
+          ))
+        }
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<style>
+  table {
+    margin-bottom: 18px;
+  }
+
+  td {
+    width: 50%;
+  }
+
+  .who {
+    float: left;
+  }
+
+  .details {
+    float: right;
+  }
+
+  iframe {
+    border: 0;
+    width: 100%;
+  }
+</style>

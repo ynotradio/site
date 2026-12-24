@@ -20,6 +20,7 @@ export const PORTED_ROUTES = new Set([
   '/schedule',
   '/shows',
   '/y100rocks',
+  '/yearendstaffpicks',
   '/ymail',
 ]);
 
