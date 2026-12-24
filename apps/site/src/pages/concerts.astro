@@ -1,0 +1,12 @@
+---
+import ConcertsTable from '../components/concerts/ConcertsTable.astro';
+import { getUpcomingConcerts } from '../content/concerts';
+import Site from '../layouts/Site.astro';
+
+const concerts = await getUpcomingConcerts();
+---
+
+<Site title="Concerts">
+  <h1>Concerts</h1>
+  <ConcertsTable concerts={concerts} />
+</Site>
