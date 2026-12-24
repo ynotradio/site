@@ -1,0 +1,35 @@
+---
+import { siteHref } from '../../lib/site';
+
+const links = [
+  ['contact.php', 'Contact Us'],
+  ['deejays.php', 'Y-Not Radio Staff'],
+  ['donate.php', 'Support Y-Not Radio'],
+  ['mobile.php', 'Get The Y-Not Radio Mobile App'],
+  ['ymail.php', "Subscribe To Y-Not's Newsletter"],
+];
+---
+
+<p>
+  <b>Y-Not Radio</b> is the home of indie rock in Philadelphia. Our roots go back to Philly's long-running
+  alternative FM station <b>Y100</b> (WPLY), where a new music show called Y-Not aired every sunday night
+  from 1997 through the station's end in 2005. After the demise of Y100, program director <b>Jim McGuinn</b>,
+  promotions director <b>Josh T. Landow</b>, and host <b>Joey O.</b> (amongst others) kept the spirit
+  of the station alive online as <b>Y100 Rocks</b> (later <b>Y-Rock</b>). As of 2010, the station returned
+  to its independent roots, morphing once again into Y-Not Radio with Landow at the helm. Through all
+  the name changes, our mission has always remained the same: to bring you the best alternative, modern,
+  and indie rock!
+</p>
+<p>
+  Thank you for finding us, thank you for listening, and thank you for your support! We hope that
+  you enjoy Y-Not Radio!
+</p>
+<div class="center">
+  {
+    links.map(([file, text]) => (
+      <h3>
+        <a href={siteHref(file)}>{text}</a>
+      </h3>
+    ))
+  }
+</div>
