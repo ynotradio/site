@@ -6,7 +6,7 @@ This document describes the plan for a basic public On Demand API exposed as a s
 
 - Returns a response shape designed for the public site's display requirements
 - Normalises Cloudinary image URLs and audio source metadata
-- Can be consumed by the PHP frontend during the transition period and by the future Next.js frontend
+- Can be consumed by the PHP frontend during the transition period
 - Is independent of the Payload admin API so its contract does not change if the internal Payload schema evolves
 
 ---
@@ -19,12 +19,12 @@ Returns a paginated list of published on-demand recordings.
 
 **Query parameters**
 
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `sort`    | `date` \| `artist` \| `title` | `date` | Sort order |
-| `page`    | integer | `1` | Page number (1-indexed) |
-| `limit`   | integer | `20` | Items per page (max 100) |
-| `dj`      | string | — | Filter by DJ slug |
+| Parameter | Type                          | Default | Description              |
+| --------- | ----------------------------- | ------- | ------------------------ |
+| `sort`    | `date` \| `artist` \| `title` | `date`  | Sort order               |
+| `page`    | integer                       | `1`     | Page number (1-indexed)  |
+| `limit`   | integer                       | `20`    | Items per page (max 100) |
+| `dj`      | string                        | —       | Filter by DJ slug        |
 
 **Response shape**
 
@@ -38,9 +38,7 @@ Returns a paginated list of published on-demand recordings.
       "imageUrl": "https://res.cloudinary.com/…/on-demand-thumb.jpg",
       "audioUrl": "abc123def456",
       "source": "opendrive",
-      "djs": [
-        { "id": 7, "slug": "bobby-smith", "displayName": "Bobby Smith" }
-      ]
+      "djs": [{ "id": 7, "slug": "bobby-smith", "displayName": "Bobby Smith" }]
     }
   ],
   "meta": {
@@ -67,15 +65,9 @@ Returns a single published on-demand recording by its Payload integer ID.
   "audioUrl": "abc123def456",
   "source": "opendrive",
   "description": "<p>An hour of classic rock…</p>",
-  "djs": [
-    { "id": 7, "slug": "bobby-smith", "displayName": "Bobby Smith" }
-  ],
-  "artists": [
-    { "id": 23, "name": "Led Zeppelin" }
-  ],
-  "songs": [
-    { "id": 101, "title": "Stairway to Heaven" }
-  ]
+  "djs": [{ "id": 7, "slug": "bobby-smith", "displayName": "Bobby Smith" }],
+  "artists": [{ "id": 23, "name": "Led Zeppelin" }],
+  "songs": [{ "id": 101, "title": "Stairway to Heaven" }]
 }
 ```
 
@@ -114,7 +106,7 @@ const result = await payload.find({
   sort: '-date',
   page: 1,
   limit: 20,
-  depth: 1,   // populate djs, artists, songs one level deep
+  depth: 1, // populate djs, artists, songs one level deep
 });
 ```
 
