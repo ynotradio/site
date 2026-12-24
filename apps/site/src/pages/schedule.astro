@@ -1,0 +1,13 @@
+---
+import ScheduleTable from '../components/schedule/ScheduleTable.astro';
+import { getUpcomingSchedule } from '../content/schedule';
+import Site from '../layouts/Site.astro';
+
+const days = await getUpcomingSchedule();
+---
+
+<Site title="Schedule">
+  <h1>Schedule</h1>
+  <ScheduleTable days={days} />
+  <div class="footnote">**All times listed are in Eastern Standard Time (EST)</div>
+</Site>
