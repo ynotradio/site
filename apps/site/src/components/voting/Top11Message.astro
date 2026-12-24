@@ -1,0 +1,12 @@
+---
+import { LEGACY_SITE_URL } from '../../lib/site';
+
+interface Props {
+  html: string;
+}
+---
+
+<div class="top11-message full_height">
+  <img src={`${LEGACY_SITE_URL}/imgs/knob_11.jpg`} alt="Top 11" />
+  <Fragment set:html={Astro.props.html} />
+</div>

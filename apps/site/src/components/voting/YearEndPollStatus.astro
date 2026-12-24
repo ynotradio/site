@@ -1,0 +1,28 @@
+---
+import type { YearEndPoll } from '../../content/yearEndPoll';
+import VoteLogin from './VoteLogin.astro';
+
+interface Props {
+  poll: YearEndPoll;
+}
+
+const { voting, opensOn, introHtml, closedHtml } = Astro.props.poll;
+---
+
+{voting !== 'closed' && <Fragment set:html={introHtml} />}
+{
+  voting === 'upcoming' && (
+    <div class="information center top-spacer_20">
+      <p>
+        <strong>Voting opens {opensOn}.</strong>
+      </p>
+    </div>
+  )
+}
+{voting === 'open' && <VoteLogin poll="the Year End Poll" returnTo="/yearendpoll.php" />}
+{voting === 'closed' && closedHtml.trim() && <Fragment set:html={closedHtml} />}
+{
+  voting === 'closed' && !closedHtml.trim() && (
+    <p>Voting is closed. Thanks to everyone who voted!</p>
+  )
+}

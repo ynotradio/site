@@ -1,0 +1,15 @@
+---
+import YearEndPollStatus from '../components/voting/YearEndPollStatus.astro';
+import YearEndBanner from '../components/yearEnd/YearEndBanner.astro';
+import { getYearEndPoll } from '../content/yearEndPoll';
+import Site from '../layouts/Site.astro';
+
+const poll = await getYearEndPoll();
+// Between polls, visitors get the latest results.
+if (!poll) return Astro.redirect('/pages?page=top225of2025');
+---
+
+<Site title="Year End Poll" sidebar={false} indent={false}>
+  {poll.banner ? <YearEndBanner {...poll.banner} /> : <h1>{poll.name}</h1>}
+  <YearEndPollStatus poll={poll} />
+</Site>
