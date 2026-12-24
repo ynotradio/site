@@ -1,0 +1,12 @@
+---
+import DjGrid from '../components/djs/DjGrid.astro';
+import { getOnAirDjs } from '../content/djs';
+import Site from '../layouts/Site.astro';
+
+const djs = await getOnAirDjs();
+---
+
+<Site title="DeeJays">
+  <h1>DeeJays</h1>
+  <DjGrid djs={djs} />
+</Site>

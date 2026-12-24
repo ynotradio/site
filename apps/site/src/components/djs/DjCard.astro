@@ -1,0 +1,39 @@
+---
+import type { Dj } from '../../content/djs';
+
+interface Props {
+  dj: Dj;
+}
+
+const { name, photoUrl, showsHtml, email, link } = Astro.props.dj;
+---
+
+<div class="deejay">
+  {photoUrl && <img src={photoUrl} alt="" width="150" height="150" />}
+  <h2>{name}</h2>
+  {showsHtml && <div class="show_title" set:html={showsHtml} />}
+  {
+    email && (
+      <div>
+        <a href={`mailto:${email}`} aria-label={`E-Mail ${name}`}>
+          E-Mail
+        </a>
+      </div>
+    )
+  }
+  {
+    link && (
+      <div>
+        <a href={link.url} target="_blank" rel="noopener noreferrer">
+          {link.text}
+        </a>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  img {
+    height: auto;
+  }
+</style>
