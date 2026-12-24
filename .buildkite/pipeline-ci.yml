@@ -66,6 +66,27 @@ steps:
     agents:
       queue: "default"
 
+  # Public site (apps/site). Its component tests are Storybook stories run in
+  # Chromium, so unlike the admin's a11y step they block a merge.
+  - label: ":astro: Public Site"
+    key: "site"
+    command: |
+      corepack enable && yarn install --immutable && \
+      npx playwright install --with-deps chromium && \
+      yarn nx run-many -p @ynotradio/site -t lint typecheck test test:storybook build --output-style=stream
+    plugins:
+      - docker#v5.11.0:
+          image: "node:22"
+          propagate-environment: true
+    retry:
+      automatic:
+        - exit_status: -1
+          limit: 2
+        - exit_status: 255
+          limit: 1
+    agents:
+      queue: "default"
+
   # Storybook Build + Deploy Preview (deploys to Netlify via API, posts PR comment)
   # soft_fail: Netlify deploy issues should not block PR merges
   - label: ":storybook: Storybook Build & Deploy"

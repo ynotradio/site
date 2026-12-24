@@ -69,7 +69,7 @@ echo ""
 # Set metadata about which ecosystems changed so pipeline steps can skip
 # unnecessary work (e.g. PHP lint on a JS-only PR).
 HAS_PHP=$(echo "$CODE_CHANGES" | grep -qE '^src/|\.php$' && echo "true" || echo "false")
-HAS_JS=$(echo "$CODE_CHANGES" | grep -qE '\.(tsx?|jsx?|mjs|cjs)$|^app/|^payload/|^\.storybook/|^e2e/|package\.json|yarn\.lock' && echo "true" || echo "false")
+HAS_JS=$(echo "$CODE_CHANGES" | grep -qE '\.(tsx?|jsx?|mjs|cjs)$|^apps?/|^payload/|^\.storybook/|^e2e/|package\.json|yarn\.lock' && echo "true" || echo "false")
 HAS_DOCKER=$(echo "$CODE_CHANGES" | grep -qE 'Dockerfile|docker-compose|\.buildkite/' && echo "true" || echo "false")
 
 buildkite-agent meta-data set "has-php-changes" "$HAS_PHP"
