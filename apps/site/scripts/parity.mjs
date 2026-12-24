@@ -1,5 +1,5 @@
 /**
- * Compares ported pages with the PHP site: text, links and images in the main column.
+ * Compares ported pages with the PHP site: text, links, images and embeds in the main column.
  *
  *   yarn workspace @ynotradio/site parity /concerts [/more ...]
  *
@@ -31,6 +31,7 @@ const readPage = async (browser, url) => {
       ...column.innerText.split('\n').map(tidy).filter(Boolean),
       ...Array.from(column.querySelectorAll('a[href]'), (a) => `link ${tidyUrl(a.href)}`),
       ...Array.from(column.querySelectorAll('img'), (img) => `image ${tidyUrl(img.src)}`),
+      ...Array.from(column.querySelectorAll('iframe'), (frame) => `embed ${tidyUrl(frame.src)}`),
     ]);
   });
   await page.close();

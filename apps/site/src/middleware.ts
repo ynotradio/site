@@ -1,8 +1,13 @@
 import { defineMiddleware } from 'astro:middleware';
 import { hasPreviewAccess, isSiteLive } from './lib/previewGate';
+import { redirectFor } from './lib/site';
 
-export const onRequest = defineMiddleware(async ({ request }, next) => {
-  if (isSiteLive()) return next();
+export const onRequest = defineMiddleware(async ({ request, url }, next) => {
+  const respond = async () => {
+    const location = redirectFor(url);
+    return location ? new Response(null, { status: 302, headers: { Location: location } }) : next();
+  };
+  if (isSiteLive()) return respond();
 
   const allowed =
     import.meta.env.DEV ||
@@ -17,7 +22,7 @@ export const onRequest = defineMiddleware(async ({ request }, next) => {
     });
   }
 
-  const response = await next();
+  const response = await respond();
   response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return response;
 });

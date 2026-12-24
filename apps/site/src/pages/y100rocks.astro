@@ -1,0 +1,9 @@
+---
+import { getPage } from '../content/pages';
+import CustomPageLayout from '../layouts/CustomPageLayout.astro';
+
+const page = await getPage('y100-rocks');
+if (!page) Astro.response.status = 404;
+---
+
+<CustomPageLayout page={page} sidebar={false} />
