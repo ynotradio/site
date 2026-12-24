@@ -1,0 +1,39 @@
+---
+import { pageNumbers } from '../../lib/pagination';
+
+interface Props {
+  page: number;
+  lastPage: number;
+  /** Address of a page, without its number: `/ondemand?sort=date&page=` */
+  href: string;
+}
+
+const { page, lastPage, href } = Astro.props;
+const steps = { previous: page > 1, next: page < lastPage };
+---
+
+{
+  lastPage > 1 && (
+    <div class="pagination center" role="navigation" aria-label="Pages">
+      {steps.previous ? (
+        <a href={href + (page - 1)}>« previous</a>
+      ) : (
+        <span class="disabled">« previous</span>
+      )}
+      {pageNumbers(page, lastPage).map((number) => {
+        if (number === null) return ' . . . ';
+        if (number !== page) return <a href={href + number}>{number}</a>;
+        return (
+          <span class="current" aria-current="page">
+            {number}
+          </span>
+        );
+      })}
+      {steps.next ? (
+        <a href={href + (page + 1)}>next »</a>
+      ) : (
+        <span class="disabled">next »</span>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,33 @@
+---
+import type { Episode } from '../../content/onDemand';
+import { LEGACY_SITE_URL } from '../../lib/site';
+
+interface Props {
+  episode: Episode;
+}
+
+const { headline, date, imageUrl, noteHtml, songs, playerUrl } = Astro.props.episode;
+---
+
+<tr>
+  <td><img src={imageUrl || `${LEGACY_SITE_URL}/imgs/ondemand-placeholder.png`} alt="" /></td>
+  <td>
+    <div class="t"><strong>{headline}</strong></div>
+    <div set:html={noteHtml} />
+    <div>Songs Performed: {songs || 'n/a'}</div>
+    <div>Date: {date}</div>
+    {
+      playerUrl && (
+        <iframe title={`Listen to ${headline}`} src={playerUrl} width="370" height="40" loading="lazy" />
+      )
+    }
+  </td>
+</tr>
+
+<style>
+  iframe {
+    border: 0;
+    display: block;
+    max-width: 100%;
+  }
+</style>

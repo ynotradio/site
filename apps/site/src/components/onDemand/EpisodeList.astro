@@ -1,0 +1,24 @@
+---
+import type { EpisodeLink } from '../../content/onDemand';
+import { siteHref } from '../../lib/site';
+
+interface Props {
+  episodes: EpisodeLink[];
+}
+---
+
+<table class="ondemand">
+  <tbody>
+    {
+      Astro.props.episodes.map(({ id, headline, date }) => (
+        <tr>
+          <td>
+            <a href={`${siteHref('ondemand.php')}?id=${id}`}>
+              {headline} ( {date})
+            </a>
+          </td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

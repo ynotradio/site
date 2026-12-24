@@ -1,0 +1,33 @@
+---
+import { siteHref } from '../../lib/site';
+
+const onDemand = siteHref('ondemand.php');
+const links = [
+  { label: 'Newest', href: `${onDemand}?sort=date` },
+  { label: 'Artist', href: `${onDemand}?sort=artist` },
+  { label: 'List', href: `${onDemand}?sort=text` },
+  { label: 'Videos', href: 'http://www.youtube.com/ynotradio', target: '_blank' },
+  { label: 'Specialty Shows', href: siteHref('shows.php') },
+];
+---
+
+<div class="center">
+  {'Sort: [ '}
+  {
+    links.map(({ label, href, target }, i) => (
+      <>
+        {i > 0 && ' | '}
+        <a href={href} target={target} rel={target && 'noopener noreferrer'}>
+          {label}
+        </a>
+      </>
+    ))
+  }
+  {' ]'}
+</div>
+
+<style>
+  a {
+    text-decoration: underline;
+  }
+</style>

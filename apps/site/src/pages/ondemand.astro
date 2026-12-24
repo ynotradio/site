@@ -1,0 +1,52 @@
+---
+import EpisodeList from '../components/onDemand/EpisodeList.astro';
+import EpisodeTable from '../components/onDemand/EpisodeTable.astro';
+import Pagination from '../components/onDemand/Pagination.astro';
+import SortLinks from '../components/onDemand/SortLinks.astro';
+import { getEpisode, getEpisodeList, getEpisodes } from '../content/onDemand';
+import Site from '../layouts/Site.astro';
+
+const { searchParams, pathname } = Astro.url;
+const wholeNumber = (name: string) => {
+  const value = searchParams.get(name) ?? '';
+  return /^\d{1,9}$/.test(value) ? Number(value) : 0;
+};
+
+const single = Boolean(searchParams.get('id'));
+const asList = !single && searchParams.get('sort') === 'text';
+const sort = searchParams.get('sort') === 'artist' ? 'artist' : 'date';
+const page = wholeNumber('page') || 1;
+
+const episode = single ? await getEpisode(wholeNumber('id')) : null;
+const list = asList ? await getEpisodeList() : [];
+const { episodes, lastPage } =
+  single || asList ? { episodes: [], lastPage: 0 } : await getEpisodes(sort, page);
+
+if (single && !episode) Astro.response.status = 404;
+---
+
+<Site title="On Demand">
+  <h1>On Demand</h1>
+  {
+    single && (
+      <>
+        {episode ? (
+          <EpisodeTable episodes={[episode]} />
+        ) : (
+          <div class="center error">Something went wrong, go back and try again.</div>
+        )}
+        <a href={`${pathname}?sort=text`}>&lt;&lt; Back to list</a>
+      </>
+    )
+  }
+  {!single && <SortLinks />}
+  {asList && <EpisodeList episodes={list} />}
+  {
+    !single && !asList && (
+      <>
+        <EpisodeTable episodes={episodes} />
+        <Pagination page={page} lastPage={lastPage} href={`${pathname}?sort=${sort}&page=`} />
+      </>
+    )
+  }
+</Site>
