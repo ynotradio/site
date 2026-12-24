@@ -1,0 +1,22 @@
+---
+import type { Album } from '../../content/cdOfTheWeek';
+
+interface Props {
+  album: Album;
+  artistUrl: string;
+}
+
+const { album, artistUrl } = Astro.props;
+const alt = `${album.artist} - ${album.title} album cover`;
+---
+
+{
+  album.coverUrl &&
+    (artistUrl ? (
+      <a href={artistUrl} target="_blank" rel="noopener noreferrer">
+        <img src={album.coverUrl} height="200" alt={alt} />
+      </a>
+    ) : (
+      <img src={album.coverUrl} height="200" alt={alt} />
+    ))
+}

@@ -1,0 +1,33 @@
+---
+import CdReview from '../components/cdOfTheWeek/CdReview.astro';
+import PastReviews from '../components/cdOfTheWeek/PastReviews.astro';
+import { formatWeek, getCdReviews, getPastReviews, latestIds } from '../content/cdOfTheWeek';
+import Site from '../layouts/Site.astro';
+
+const id = Astro.url.searchParams.get('id');
+const pastReviews = await getPastReviews();
+const ids = id ? [Number(id)].filter(Number.isSafeInteger) : latestIds(pastReviews);
+const reviews = ids.length ? await getCdReviews(ids) : [];
+
+if (id && !reviews.length) Astro.response.status = 404;
+---
+
+<Site title="CD of The Week">
+  <h1>CD of The Week</h1>
+  {!id && pastReviews[0] && `Week of ${formatWeek(pastReviews[0].date)}`}
+  {
+    reviews.map((review, i) => (
+      <>
+        {i > 0 && <hr class="review-separator" />}
+        <CdReview review={review} />
+      </>
+    ))
+  }
+  {id && !reviews.length && <p>That review doesn't exist. Try one of these instead.</p>}
+  <div slot="full-width" class="row">
+    <section class="twelve columns content">
+      <h2>See other reviews:</h2>
+      <PastReviews reviews={pastReviews} />
+    </section>
+  </div>
+</Site>
