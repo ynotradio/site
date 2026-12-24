@@ -1,0 +1,12 @@
+---
+import NewMusicWeek from '../components/newMusic/NewMusicWeek.astro';
+import { getNewMusic } from '../content/newMusic';
+import Site from '../layouts/Site.astro';
+
+const weeks = await getNewMusic();
+---
+
+<Site title="New Music">
+  <h1>New Music</h1>
+  {weeks.map((week) => <NewMusicWeek week={week} />)}
+</Site>

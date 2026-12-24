@@ -12,6 +12,7 @@ export const PORTED_ROUTES = new Set([
   '/deejays',
   '/donate',
   '/mobile',
+  '/music',
   '/pages',
   '/rodney',
   '/schedule',

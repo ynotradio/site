@@ -1,0 +1,27 @@
+---
+import type { NewMusicWeek } from '../../content/newMusic';
+import NewSongLine from './NewSongLine.astro';
+
+interface Props {
+  week: NewMusicWeek;
+}
+
+const { label, songs } = Astro.props.week;
+---
+
+<dl class="new_music">
+  <dt>New Music Week of {label}</dt>
+  {
+    songs.map((song) => (
+      <dd>
+        <NewSongLine song={song} />
+      </dd>
+    ))
+  }
+</dl>
+
+<style>
+  dl {
+    margin: 0;
+  }
+</style>
