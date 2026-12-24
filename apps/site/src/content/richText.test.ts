@@ -9,12 +9,12 @@ describe('richTextToHtml', () => {
     expect(
       richTextToHtml(
         state(
-          { type: 'text', text: 'Mon & <b>', format: 3 },
+          { type: 'text', text: 'Mon & <3', format: 3 },
           { type: 'linebreak' },
-          { type: 'text', text: 'Tue' },
+          { type: 'text', text: '&ldquo;Tue&rdquo;' },
         ),
       ),
-    ).toBe('<p><em><strong>Mon &amp; &lt;b&gt;</strong></em><br />Tue</p>');
+    ).toBe('<p><em><strong>Mon &amp; &lt;3</strong></em><br />&ldquo;Tue&rdquo;</p>');
   });
 
   it('removes script links', () => {
