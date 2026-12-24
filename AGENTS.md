@@ -39,20 +39,20 @@ local scripts, and the prod-write safety guards already in place.
 
 Skills are in `.claude/skills/`. **YOU MUST check available skills BEFORE starting any task.** Invoke them when relevant—they contain specialized knowledge that prevents common mistakes.
 
-| Skill                               | When to Use                                                                                                                   |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| **testing-pr-changes**              | Before submitting any PR. Success criteria and proof requirements.                                                            |
-| **payload**                         | When working on Payload collections, fields, hooks, access control, queries, adapters, jobs queue, endpoints, or plugins.   |
-| **cms-migration**                   | When migrating data from another CMS (WordPress, Contentful, Strapi, etc.) into Payload collections.                         |
-| **payload-migration-workflow**      | When working on Payload collections, data models, or PHP→Payload migration.                                                   |
-| **code-quality-standards**          | When writing new TypeScript/React code. Airbnb style, React 19, Next.js 15 patterns.                                          |
-| **test-story-coupling**             | When creating components. Ensures matching test and story files exist.                                                        |
-| **dependency-best-practices**       | When adding packages. Approved libraries and security practices.                                                              |
-| **agent-automation-infrastructure** | When dealing with slow builds or Docker issues. Pre-built images available.                                                   |
-| **detecting-agent-environment**     | When creating environment-aware scripts. CI/CD vs local detection.                                                            |
-| **storybook-best-practices**        | When creating `.stories.tsx` files. Payload UI mocking, provider wrapping.                                                    |
-| **e2e-debugging-workflow**          | When E2E tests fail. Playwright debugging, selector issues, local verification.                                               |
-| **playwright-ci-workflow**          | When writing new e2e tests or getting them through CI. Buildkite monitoring, fast feedback loops, web vs CLI agent workflows. |
+| Skill                               | When to Use                                                                                                                                                    |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **testing-pr-changes**              | Before submitting any PR. Success criteria and proof requirements.                                                                                             |
+| **payload**                         | When working on Payload collections, fields, hooks, access control, queries, adapters, jobs queue, endpoints, or plugins.                                      |
+| **cms-migration**                   | When migrating data from another CMS (WordPress, Contentful, Strapi, etc.) into Payload collections.                                                           |
+| **payload-migration-workflow**      | When working on Payload collections, data models, or PHP→Payload migration.                                                                                    |
+| **code-quality-standards**          | When writing new TypeScript/React code. Airbnb style, React 19, Next.js 15 patterns.                                                                           |
+| **test-story-coupling**             | When creating components. Ensures matching test and story files exist.                                                                                         |
+| **dependency-best-practices**       | When adding packages. Approved libraries and security practices.                                                                                               |
+| **agent-automation-infrastructure** | When dealing with slow builds or Docker issues. Pre-built images available.                                                                                    |
+| **detecting-agent-environment**     | When creating environment-aware scripts. CI/CD vs local detection.                                                                                             |
+| **storybook-best-practices**        | When creating `.stories.tsx` files. Payload UI mocking, provider wrapping.                                                                                     |
+| **e2e-debugging-workflow**          | When E2E tests fail. Playwright debugging, selector issues, local verification.                                                                                |
+| **playwright-ci-workflow**          | When writing new e2e tests or getting them through CI. Buildkite monitoring, fast feedback loops, web vs CLI agent workflows.                                  |
 | **elegant-ui-design**               | When designing or building UI components, layouts, or design systems. Design principles, agent patterns, and quality checklist for expert-level frontend work. |
 
 ### Skills Usage Workflow
@@ -407,6 +407,9 @@ When you need more context:
 | Data models            | `docs/payload-migration/03-core-data-models.md`          |
 | PHP PostgreSQL queries | `docs/payload-migration/03.5-php-postgresql-querying.md` |
 | E2E testing            | `e2e/README.md`                                          |
+| Public site plan       | `docs/payload-migration/21-public-site-plan.md`          |
+
+The new public site will be a separate Astro app that reads through Payload's Local API. `app/(site)` is interim: don't add pages to it.
 
 ## Common Patterns
 

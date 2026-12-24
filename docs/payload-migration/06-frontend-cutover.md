@@ -33,4 +33,4 @@ The PHP public site has been cut over to Payload/Postgres for migrated editorial
 
 ## Current Direction
 
-Move remaining legacy admin workflows into Payload, then continue reducing PHP-only code. A future public-site redesign can consume Payload/Postgres directly without reintroducing sync jobs.
+Move remaining legacy admin workflows into Payload, then continue reducing PHP-only code. The new public site is a separate Astro app that reads through Payload's Local API, with no sync jobs. See [Chapter 21](21-public-site-plan.md).

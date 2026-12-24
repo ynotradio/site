@@ -30,4 +30,4 @@ Legacy MySQL/admin remains for Top 11 and Year End Poll/Staff Picks until those 
 1. Top 11 data model and admin workflow.
 2. Year End Poll voting/admin workflow.
 3. Staff Picks workflow.
-4. Public-site redesign.
+4. Public site in Astro, reading through Payload's Local API ([Chapter 21](21-public-site-plan.md)).

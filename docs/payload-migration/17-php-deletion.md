@@ -26,12 +26,12 @@ then.
 Before deleting anything, confirm every MySQL table has a Payload equivalent
 and has been migrated:
 
-| MySQL table(s) | Payload collection | Notes |
-|---|---|---|
-| `top11`, `top11songs`, `top11contest`, `top11message`, `top11_user_votes` | Top 11 collection(s) | Done per precondition |
-| `year_end_*`, `write_in`, `ip_address` | Year End Poll / Staff Picks collections | Done per precondition |
-| `custom_texts` | `Pages` collection | Done per precondition (Chapter 15) |
-| All other tables | Already in Payload | Completed in earlier chapters |
+| MySQL table(s)                                                            | Payload collection                      | Notes                              |
+| ------------------------------------------------------------------------- | --------------------------------------- | ---------------------------------- |
+| `top11`, `top11songs`, `top11contest`, `top11message`, `top11_user_votes` | Top 11 collection(s)                    | Done per precondition              |
+| `year_end_*`, `write_in`, `ip_address`                                    | Year End Poll / Staff Picks collections | Done per precondition              |
+| `custom_texts`                                                            | `Pages` collection                      | Done per precondition (Chapter 15) |
+| All other tables                                                          | Already in Payload                      | Completed in earlier chapters      |
 
 Run a final MySQL row-count check against production before proceeding.
 
@@ -41,7 +41,7 @@ Run a final MySQL row-count check against production before proceeding.
 
 All E2E tests that hit `http://localhost:8080` (the legacy Apache/PHP site) must
 be either deleted (if nothing replaces them) or rewritten against the Payload
-admin or a future Next.js public site.
+admin or the Astro public site ([Chapter 21](21-public-site-plan.md)).
 
 **Delete entirely** (no Payload equivalent yet):
 
@@ -83,6 +83,9 @@ Before deleting, optionally archive the legacy MySQL schema for reference:
 ```bash
 cp -r src/db/migrations docs/legacy-db/
 ```
+
+Move any CSS and images the public site imports from `src/style/` and
+`src/imgs/` into the site app first.
 
 Then delete the entire `src/` directory. This includes:
 
@@ -235,8 +238,8 @@ the `playwright` service `depends_on` to only reference `payload`.
 
 This is an ops step, not a code change:
 
-1. Ensure `www.ynotradio.net` is pointing at the new public site (Netlify
-   Next.js) or that a holding page / redirect is in place.
+1. Ensure `www.ynotradio.net` is pointing at the new public site (Astro on
+   Netlify) or that a holding page / redirect is in place.
 2. Take a final snapshot/backup of the MySQL production database.
 3. Tear down the Bitnami Apache/PHP-FPM server.
 4. Close the production MySQL database.
@@ -250,7 +253,8 @@ This is an ops step, not a code change:
 ## What Is NOT Deleted
 
 - `payload/` — Payload CMS (the replacement)
-- `app/` — Next.js app (the replacement frontend)
+- `app/` — Next.js app that hosts the Payload admin (moves to `apps/admin`)
+- `apps/site` — Astro public site (the replacement frontend)
 - `e2e/collections/` and all Payload-targeted E2E tests — keep and expand
 - `bin/migrations/` — historical one-time import scripts; safe to keep as
   reference material
