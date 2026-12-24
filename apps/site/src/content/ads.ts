@@ -1,3 +1,4 @@
+import { cloudinaryUrl } from '../lib/cloudinary';
 import { payloadClient } from './client';
 
 const IMAGE_TRANSFORM = 'c_limit,w_600,q_auto,f_auto';
@@ -11,17 +12,11 @@ type AdDoc = {
   webUrl?: string | null;
 };
 
-export const toAd = (doc: AdDoc, cloudName = process.env.CLOUDINARY_CLOUD_NAME): Ad => {
-  const filename = typeof doc.image === 'object' ? doc.image?.filename : '';
-  return {
-    name: doc.name ?? '',
-    picUrl:
-      filename && cloudName
-        ? `https://res.cloudinary.com/${cloudName}/image/upload/${IMAGE_TRANSFORM}/${filename}`
-        : (doc.imageUrl ?? ''),
-    webUrl: doc.webUrl ?? '',
-  };
-};
+export const toAd = (doc: AdDoc, cloudName = process.env.CLOUDINARY_CLOUD_NAME): Ad => ({
+  name: doc.name ?? '',
+  picUrl: cloudinaryUrl(doc.image, IMAGE_TRANSFORM, cloudName) || (doc.imageUrl ?? ''),
+  webUrl: doc.webUrl ?? '',
+});
 
 /** Mirrors PostgresAd::getCurrent(). */
 export const getCurrentAds = async (now = new Date()): Promise<Ad[]> => {

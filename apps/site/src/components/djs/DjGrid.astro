@@ -1,0 +1,23 @@
+---
+import type { Dj } from '../../content/djs';
+import DjCard from './DjCard.astro';
+
+interface Props {
+  djs: Dj[];
+}
+
+const { djs } = Astro.props;
+const columns = [0, 1].map((column) => djs.filter((_, i) => i % 2 === column));
+---
+
+<div class="row">
+  {
+    columns.map((column) => (
+      <div class="six columns">
+        {column.map((dj) => (
+          <DjCard dj={dj} />
+        ))}
+      </div>
+    ))
+  }
+</div>
