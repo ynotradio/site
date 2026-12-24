@@ -8,10 +8,25 @@ export const PORTED_ROUTES = new Set([
   '/aboutus',
   '/cdoftheweek',
   '/concerts',
+  '/contests',
   '/deejays',
+  '/donate',
   '/mobile',
+  '/pages',
+  '/rodney',
   '/schedule',
+  '/shows',
+  '/y100rocks',
   '/ymail',
+]);
+
+/** Short addresses for custom pages. */
+const SHORTCUTS = new Map([
+  ['/nerds', '/pages?page=words-with-nerds'],
+  ['/quarantine', '/pages?page=quarantine-takeovers'],
+  ['/recordstoreday', '/pages?page=record-store-day-download'],
+  ['/top1000', '/pages?page=top1000'],
+  ['/y100', '/pages?page=y100-20-years-gone'],
 ]);
 
 const toRoute = (phpFile: string) => `/${phpFile.replace(/\.php$/, '')}`;
@@ -20,6 +35,15 @@ const toRoute = (phpFile: string) => `/${phpFile.replace(/\.php$/, '')}`;
 export const siteHref = (phpFile: string): string => {
   const route = toRoute(phpFile);
   return PORTED_ROUTES.has(route) ? route : `${LEGACY_SITE_URL}/${phpFile}`;
+};
+
+/** Where an old address now lives, or null. Content and bookmarks still use `.php` links. */
+export const redirectFor = ({ pathname, search }: Pick<URL, 'pathname' | 'search'>) => {
+  const shortcut = SHORTCUTS.get(pathname.replace(/\.php$/, ''));
+  if (shortcut) return shortcut;
+  if (/^\/[\w-]+\.php$/.test(pathname)) return siteHref(pathname.slice(1)) + search;
+  if (/^\/(images|imgs)\//.test(pathname)) return LEGACY_SITE_URL + pathname;
+  return null;
 };
 
 export const NAV = [
