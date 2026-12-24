@@ -1,6 +1,18 @@
 {
   "name": "ynotradio",
   "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "nx": {
+    "includedScripts": [
+      "lint",
+      "test",
+      "build",
+      "build-storybook"
+    ]
+  },
   "description": "----------------",
   "main": "index.js",
   "engines": {
@@ -103,6 +115,7 @@
     "jquery": "^4.0.0",
     "jsdom": "^31.0.1",
     "lint-staged": "^17.6.2",
+    "nx": "24.1.1",
     "pixelmatch": "^8.0.0",
     "pngjs": "^7.0.0",
     "postgres": "^3.4.9",

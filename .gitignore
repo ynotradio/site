@@ -22,6 +22,9 @@ tmp
 .claude/settings.local.json
 bin/migrations/shared/.musicbrainz-cache.json
 
+# Nx
+.nx/
+
 # Next.js
 .next/
 out/

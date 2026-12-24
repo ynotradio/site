@@ -2,7 +2,7 @@
 
 [← Back to Index](./README.md)
 
-**Status:** Spike done, step 2 is next · **Decided:** December 2026
+**Status:** Step 3 is next · **Decided:** December 2026
 
 ## Decision
 
@@ -36,7 +36,7 @@ src/          PHP, until it is retired (Chapter 17)
 ## Steps
 
 1. **Spike: done, it works.** `/concerts` ran in Astro 7 on Netlify through the Local API with a read-only database login. 53 of 54 rows matched PHP. See [Spike results](#spike-results).
-2. **Nx and Yarn workspaces.** The admin stays at the root, so CI, Docker and Netlify paths don't change.
+2. **Nx and Yarn workspaces: done.** The admin stays at the root, so CI, Docker and Netlify paths don't change. `yarn nx run-many -t lint test` runs every app. Nx Cloud and analytics are off in `nx.json`.
 3. **`apps/site`.** Port `/concerts` and the header, sidebar and footer from `app/(site)`. Reuse its query functions, and compare the output with PHP as `e2e/next-site-concerts.spec.ts` does.
 4. **Separate Netlify project.** Move `next.ynotradio.net` to it.
 5. **Remove `app/(site)`** from the admin, and drop `next.ynotradio.net` from the admin project's `PAYLOAD_CSRF`.
