@@ -1,0 +1,18 @@
+# Netlify reads this file when the project's package directory is apps/site.
+# Paths are relative to the base directory, which is the repo root.
+
+[build]
+  # No payload:migrate here. Only the admin project changes the database.
+  command = "yarn workspace @ynotradio/site build"
+  publish = "apps/site/dist"
+  # Exit 0 skips the build. A missing or unknown previous commit fails, so it builds.
+  ignore = "[ \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" ] && git diff --quiet \"${CACHED_COMMIT_REF:-none}\" \"$COMMIT_REF\" -- :/apps/site :/payload :/payload.config.ts :/src/style :/src/imgs :/package.json :/yarn.lock"
+
+[build.environment]
+  NODE_VERSION = "22"
+  YARN_VERSION = "1.22.22"
+
+[functions]
+  # The default, netlify/functions, holds the admin's functions. This folder doesn't exist,
+  # because Astro's adapter writes the site's function elsewhere.
+  directory = "apps/site/netlify/functions"
