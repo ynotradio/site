@@ -15,6 +15,13 @@ src/lib/          Helpers with no Payload or Astro dependency
 - **Queries must filter to published content.** Payload's Local API skips access control by default. ESLint rejects `payload` imports outside `src/content/`.
 - **CSS comes from `src/style/`** at the repo root, shared with the PHP site.
 
+## Porting a page
+
+1. Add a query to `src/content/` with the same filters and order as its PHP model in `src/models/implementations/`.
+2. Add components and stories to `src/components/<page>/`.
+3. Add the route to `src/pages/` and to `PORTED_ROUTES` in `src/lib/site.ts`, which switches links from PHP to this app.
+4. Compare it with PHP: `yarn workspace @ynotradio/site parity /concerts`. This checks text, links and images, and needs both sites on the same data.
+
 ## Environment
 
 | Variable                                         | Purpose                                                                        |

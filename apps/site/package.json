@@ -17,6 +17,7 @@
     "typecheck": "astro check",
     "test": "vitest run",
     "test:storybook": "vitest run --config vitest.storybook.config.ts",
+    "parity": "node scripts/parity.mjs",
     "storybook": "storybook dev -p 6007",
     "build-storybook": "storybook build"
   },

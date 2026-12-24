@@ -1,0 +1,15 @@
+---
+import type { Concert } from '../../content/concerts';
+
+type Props = Pick<Concert, 'ticketHtml' | 'ticketUrl'>;
+
+const { ticketHtml, ticketUrl } = Astro.props;
+---
+
+{
+  ticketUrl ? (
+    <a href={ticketUrl} target="_blank" rel="noopener noreferrer" set:html={ticketHtml} />
+  ) : (
+    <Fragment set:html={ticketHtml} />
+  )
+}

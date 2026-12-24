@@ -1,0 +1,5 @@
+/* The PHP site renders in quirks mode, where tables don't inherit these from the page. */
+table {
+  font-size: medium;
+  line-height: normal;
+}
