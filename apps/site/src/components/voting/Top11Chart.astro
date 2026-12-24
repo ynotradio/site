@@ -1,0 +1,28 @@
+---
+import type { ChartEntry } from '../../content/top11';
+
+interface Props {
+  weekOf: string;
+  entries: ChartEntry[];
+}
+
+const { weekOf, entries } = Astro.props;
+---
+
+<h2 class="center">Top 11 @ 11 for {weekOf}</h2>
+<table
+  class="table table-striped table-bordered-horizontal table-condensed no-header table-center"
+>
+  <tbody>
+    {
+      entries.map(({ place, artist, title, noteHtml }) => (
+        <tr>
+          <td>{place}</td>
+          <td>{artist}</td>
+          <td>{title}</td>
+          <td set:html={noteHtml} />
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

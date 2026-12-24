@@ -1,0 +1,18 @@
+---
+import { LEGACY_SITE_URL } from '../../lib/site';
+
+interface Props {
+  /** "the Top 11 @ 11" */
+  poll: string;
+  /** The PHP page that takes the vote. */
+  returnTo: string;
+}
+
+const { poll, returnTo } = Astro.props;
+const loginUrl = `${LEGACY_SITE_URL}/auth_login.php?returnTo=${returnTo}`;
+---
+
+<div class="information center top-spacer_20">
+  <p><strong>Please log in to vote in {poll}.</strong></p>
+  <a href={loginUrl} class="btn-success">Log in to Vote</a>
+</div>

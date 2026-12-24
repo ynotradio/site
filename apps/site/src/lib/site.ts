@@ -19,7 +19,9 @@ export const PORTED_ROUTES = new Set([
   '/rodney',
   '/schedule',
   '/shows',
+  '/top11',
   '/y100rocks',
+  '/yearendpoll',
   '/yearendstaffpicks',
   '/ymail',
 ]);
