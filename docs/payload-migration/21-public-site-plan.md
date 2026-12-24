@@ -2,7 +2,7 @@
 
 [← Back to Index](./README.md)
 
-**Status:** Decided, not started · **Decided:** December 2026
+**Status:** Spike done, step 2 is next · **Decided:** December 2026
 
 ## Decision
 
@@ -35,7 +35,7 @@ src/          PHP, until it is retired (Chapter 17)
 
 ## Steps
 
-1. **Spike (throwaway branch).** Render `/concerts` in Astro through the Local API, deployed to a Netlify preview. Payload's example uses Payload 3.11, pnpm and Astro's Node adapter; this repo uses Payload 3.94, Yarn 1 and Netlify. If the config doesn't load or bundle cleanly, revisit this chapter before step 2.
+1. **Spike: done, it works.** `/concerts` ran in Astro 7 on Netlify through the Local API with a read-only database login. 53 of 54 rows matched PHP. See [Spike results](#spike-results).
 2. **Nx and Yarn workspaces.** The admin stays at the root, so CI, Docker and Netlify paths don't change.
 3. **`apps/site`.** Port `/concerts` and the header, sidebar and footer from `app/(site)`. Reuse its query functions, and compare the output with PHP as `e2e/next-site-concerts.spec.ts` does.
 4. **Separate Netlify project.** Move `next.ynotradio.net` to it.
@@ -43,6 +43,19 @@ src/          PHP, until it is retired (Chapter 17)
 6. **Move the admin to `apps/admin`.** This touches CI, the Dockerfiles, `bin/` and `netlify.toml`.
 
 Then migrate pages in the order given in [Chapter 14](14-frontend-framework-evaluation.md#recommended-pattern-page-by-page-replacement-behind-a-proxy): read-only pages first, Auth0-backed voting last.
+
+## Spike results
+
+What `apps/site` needs:
+
+- **Yarn workspaces, with a `version` in `apps/site/package.json`.** Without them the build passes, but the Netlify function is missing `payload` and returns 500. Test the built function outside the repo to catch this.
+- **JSX enabled in the Vite config.** `payload/src/features/embed/index.ts` re-exports a React component, so the Payload config pulls it in. Importing the server file directly would remove the need.
+- **Cloudinary variables on the site project.** `payload.config.ts` throws in production without them. Only the cloud name is used, so the key and secret can be placeholders.
+- **Its own ESLint setup.** The root config only covers files in the root `tsconfig.json`.
+
+The one mismatched row has `<br>` in `ticketInfo`. PHP renders it as a line break, and the query functions from #973 print it as text.
+
+Not tested: building on Netlify (the spike was built locally and uploaded).
 
 ## Rules
 
