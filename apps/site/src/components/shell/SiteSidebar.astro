@@ -1,0 +1,12 @@
+---
+import type { Ad } from '../../content/ads';
+import AdList from './AdList.astro';
+import MixcloudFollow from './MixcloudFollow.astro';
+
+interface Props {
+  ads: Ad[];
+}
+---
+
+<AdList ads={Astro.props.ads} />
+<MixcloudFollow />

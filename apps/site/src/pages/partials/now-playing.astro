@@ -1,0 +1,18 @@
+---
+import MobileDrawer from '../../components/shell/MobileDrawer.astro';
+import NowPlayingBox from '../../components/shell/NowPlayingBox.astro';
+import NowPlayingMarquee from '../../components/shell/NowPlayingMarquee.astro';
+import RecentlyPlayed from '../../components/shell/RecentlyPlayed.astro';
+import { getNowPlaying } from '../../lib/nowPlaying';
+
+export const partial = true;
+
+const nowPlaying = await getNowPlaying();
+// Keep the last known track on the page while Live365 is unreachable.
+if (!nowPlaying.available) return new Response(null, { status: 204 });
+---
+
+<NowPlayingBox nowPlaying={nowPlaying} />
+<RecentlyPlayed tracks={nowPlaying.recent} />
+<NowPlayingMarquee nowPlaying={nowPlaying} />
+<MobileDrawer path="" onAir="" track={nowPlaying.current} />

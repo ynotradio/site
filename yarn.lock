@@ -4128,13 +4128,6 @@
   dependencies:
     ts-dedent "^2.0.0"
 
-"@storybook/builder-vite@^10.6.9":
-  version "10.6.11"
-  resolved "https://registry.yarnpkg.com/@storybook/builder-vite/-/builder-vite-10.6.11.tgz#dc8694a885464b2090578053ab043033cabd8500"
-  integrity sha512-gwhR+iz3QZ8l/Bu6Ehyv6DrIbFMfJqMhyzjKulX0nY/xaM+sVEVmMCMtuODLtKmbLQ7A/Wd/qzeaIphdiOG8SQ==
-  dependencies:
-    ts-dedent "^2.0.0"
-
 "@storybook/global@^5.0.0":
   version "5.0.0"
   resolved "https://registry.yarnpkg.com/@storybook/global/-/global-5.0.0.tgz#b793d34b94f572c1d7d9e0f44fac4e0dbc9572ed"

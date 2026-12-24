@@ -1,9 +1,9 @@
 import { expect, within } from 'storybook/test';
-import type { Meta, StoryObj } from '../lib/story';
+import type { Meta, StoryObj } from '../../lib/story';
 import SiteFooter from './SiteFooter.astro';
 
 const meta: Meta<typeof SiteFooter> = {
-  title: 'Site/SiteFooter',
+  title: 'Shell/SiteFooter',
   component: SiteFooter,
   args: { year: 2027 },
 };

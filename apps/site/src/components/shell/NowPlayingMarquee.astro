@@ -1,0 +1,17 @@
+---
+import { trackLabel, type NowPlaying } from '../../lib/nowPlaying';
+
+interface Props {
+  nowPlaying: NowPlaying;
+}
+
+const { available, current } = Astro.props.nowPlaying;
+const label = available ? trackLabel(current) : "Y-Not Radio — Philadelphia's Real Alternative";
+---
+
+<div class="np-marquee" aria-live="off">
+  <span class="np-marquee__badge">Now Playing</span>
+  <div class="np-marquee__viewport">
+    <span class="np-marquee__text" data-live="marquee">{label}</span>
+  </div>
+</div>

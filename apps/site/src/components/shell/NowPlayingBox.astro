@@ -1,0 +1,92 @@
+---
+import { trackLabel, type NowPlaying } from '../../lib/nowPlaying';
+
+interface Props {
+  nowPlaying: NowPlaying;
+}
+
+const { available, current, recent } = Astro.props.nowPlaying;
+---
+
+{/* Sized and positioned to match the iframe it replaces, because #on-air is offset from it. */}
+<section class="now-playing" aria-label="Now playing" data-live="box">
+  {
+    available ? (
+      <>
+        {current.art ? (
+          <img src={current.art} alt="" width="90" height="90" />
+        ) : (
+          <div class="placeholder" />
+        )}
+        <ol>
+          {[current, ...recent].map((track) => (
+            <li title={trackLabel(track)}>
+              {track.artist && `${track.artist} – `}
+              <i>{track.title}</i>
+            </li>
+          ))}
+        </ol>
+      </>
+    ) : (
+      <p>Nothing playing right now.</p>
+    )
+  }
+</section>
+
+<style>
+  .now-playing {
+    display: inline-flex;
+    gap: 10px;
+    position: relative;
+    top: -130px;
+    left: 470px;
+    box-sizing: content-box;
+    width: 421px;
+    height: 105px;
+    padding: 10px 12px;
+    overflow: hidden;
+    vertical-align: bottom;
+    border: 1px solid black;
+    background: #666;
+    color: #fff;
+    font: 11px/1.4 Verdana, Geneva, Tahoma, sans-serif;
+  }
+
+  .now-playing img,
+  .placeholder {
+    flex-shrink: 0;
+    width: 90px;
+    min-width: 0;
+    height: 90px;
+    object-fit: cover;
+    border: 1px solid rgb(0 0 0 / 40%);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 40%);
+    background: #444;
+  }
+
+  ol {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding-bottom: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  li:first-child {
+    padding-bottom: 6px;
+    font-weight: bold;
+  }
+
+  p {
+    margin: 0;
+    padding: 12px 0;
+    font-style: italic;
+  }
+</style>

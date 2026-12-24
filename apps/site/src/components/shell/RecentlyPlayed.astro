@@ -1,0 +1,38 @@
+---
+import type { Track } from '../../lib/nowPlaying';
+import TrackName from './TrackName.astro';
+
+interface Props {
+  tracks: Track[];
+}
+
+const { tracks } = Astro.props;
+---
+
+<div id="np-panel" class="np-panel">
+  <div class="np-panel__inner">
+    <span class="np-panel__eyebrow">Recently Played</span>
+    <ol class="np-panel__list" data-live="recent">
+      {
+        tracks.length ? (
+          tracks.map((track) => (
+            <li>
+              <TrackName track={track} />
+            </li>
+          ))
+        ) : (
+          <li class="np-panel__empty">Track history unavailable</li>
+        )
+      }
+    </ol>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('click', ({ target }) => {
+    const button = (target as Element).closest('[aria-controls="np-panel"]');
+    if (!button) return;
+    const open = document.querySelector('#np-panel')?.classList.toggle('is-open');
+    button.setAttribute('aria-expanded', String(!!open));
+  });
+</script>

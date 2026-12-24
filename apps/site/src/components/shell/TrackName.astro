@@ -1,0 +1,11 @@
+---
+import type { Track } from '../../lib/nowPlaying';
+
+interface Props {
+  track: Track;
+}
+
+const { artist, title } = Astro.props.track;
+---
+
+{artist && <strong>{artist}</strong>}{artist && title && <span class="np-panel__sep">&nbsp;–&nbsp;</span>}{title && <em>{title}</em>}

@@ -1,0 +1,27 @@
+---
+import { NAV } from '../../lib/site';
+
+interface Props {
+  path: string;
+}
+
+const { path } = Astro.props;
+---
+
+<nav aria-label="Main">
+  <ul>
+    {
+      NAV.map(({ href, route, title }, i) => (
+        <li class:list={[{ last: i === NAV.length - 1 }]}>
+          <a
+            href={href}
+            class:list={[{ active: route === path }]}
+            aria-current={route === path ? 'page' : undefined}
+          >
+            {title}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

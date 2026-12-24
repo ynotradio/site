@@ -1,0 +1,29 @@
+---
+import type { NowPlaying } from '../../lib/nowPlaying';
+import HeaderBanner from './HeaderBanner.astro';
+import MainNav from './MainNav.astro';
+import MobileDrawer from './MobileDrawer.astro';
+import MobileHeader from './MobileHeader.astro';
+
+interface Props {
+  path: string;
+  onAir: string;
+  nowPlaying: NowPlaying;
+}
+
+const { path, onAir, nowPlaying } = Astro.props;
+---
+
+<header>
+  <HeaderBanner nowPlaying={nowPlaying} />
+  <MobileHeader onAir={onAir} nowPlaying={nowPlaying} />
+  {onAir && <div id="on-air">{onAir}</div>}
+</header>
+<MainNav path={path} />
+<MobileDrawer path={path} onAir={onAir} track={nowPlaying.current} />
+
+<script>
+  import { startNowPlayingRefresh } from '../../scripts/refreshNowPlaying';
+
+  startNowPlayingRefresh();
+</script>
