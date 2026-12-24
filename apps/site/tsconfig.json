@@ -1,0 +1,12 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx",
+    "paths": {
+      "@payload-config": ["../../payload.config.ts"],
+      "@repo/*": ["../../*"]
+    }
+  },
+  "include": ["src", ".storybook", ".astro/types.d.ts"]
+}

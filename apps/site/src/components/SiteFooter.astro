@@ -1,0 +1,14 @@
+---
+import { siteHref } from '../lib/site';
+
+interface Props {
+  year: number;
+}
+
+const { year } = Astro.props;
+---
+
+<footer>
+  Copyright {year} Y-Not Radio<br />
+  <a href={siteHref('aboutus.php')}>About Us</a> | <a href={siteHref('contact.php')}>Contact</a>
+</footer>

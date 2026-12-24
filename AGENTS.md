@@ -14,6 +14,11 @@ source bin/agent-helpers/bootstrap.sh   # installs node_modules, ensures Node.js
 yarn payload:dev              # Start at http://localhost:3000/admin
 yarn seed:payload             # Seed sample data
 
+# ── Public site (apps/site, Astro) ──────────────────────────────────────────
+yarn workspace @ynotradio/site dev        # Start at http://localhost:4321
+yarn workspace @ynotradio/site storybook  # Components at http://localhost:6007
+yarn nx run-many -p @ynotradio/site -t lint typecheck test test:storybook build
+
 # ── Legacy PHP development ──────────────────────────────────────────────────
 docker compose up -d          # Start at http://localhost:8080 (reads Payload's Postgres)
 

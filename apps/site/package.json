@@ -1,0 +1,44 @@
+{
+  "name": "@ynotradio/site",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "nx": {
+    "targets": {
+      "build": {
+        "parallelism": false
+      }
+    }
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "astro check",
+    "test": "vitest run",
+    "test:storybook": "vitest run --config vitest.storybook.config.ts",
+    "storybook": "storybook dev -p 6007",
+    "build-storybook": "storybook build"
+  },
+  "dependencies": {
+    "@astrojs/netlify": "8.3.0",
+    "astro": "7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@storybook-astro/framework": "2.0.0",
+    "@storybook/addon-a11y": "^10.6.9",
+    "@storybook/addon-docs": "^10.6.9",
+    "@storybook/addon-vitest": "^10.6.9",
+    "@storybook/builder-vite": "^10.6.9",
+    "@vitest/browser-playwright": "^5.1.2",
+    "eslint": "^10.16.0",
+    "eslint-plugin-astro": "3.2.3",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "storybook": "^10.6.9",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
