@@ -8,6 +8,7 @@ import { cloudinaryUrl } from '../lib/cloudinary';
 import { embedHtml, type EmbedFields } from '../lib/embed';
 import { escapeHtml } from '../lib/escapeHtml';
 import { cleanLegacyMarkup } from '../lib/legacyMarkup';
+import { contentUrl } from '../lib/site';
 
 export type RichText = SerializedEditorState | null | undefined;
 
@@ -33,8 +34,8 @@ const imageHtml = ({ value, fields }: ImageNode): string => {
   ];
   const alt = typeof value === 'object' ? (value?.alt ?? '') : '';
   const image = `<img class="${classes.join(' ')}" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy" />`;
-  const linkUrl = fields?.linkUrl?.trim() ?? '';
-  return /^https?:\/\//i.test(linkUrl)
+  const linkUrl = contentUrl(fields?.linkUrl?.trim());
+  return linkUrl
     ? `<a href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer">${image}</a>`
     : image;
 };

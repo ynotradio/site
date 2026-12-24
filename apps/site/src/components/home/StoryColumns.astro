@@ -1,0 +1,23 @@
+---
+import type { FrontPageStory } from '../../content/stories';
+import StoryBox from './StoryBox.astro';
+
+interface Props {
+  stories: FrontPageStory[];
+}
+
+const ordered = Astro.props.stories.map((story, order) => ({ story, order }));
+const columns = [0, 1].map((column) => ordered.filter(({ order }) => order % 2 === column));
+---
+
+<div class="stories-container">
+  {
+    columns.map((column) => (
+      <div class="stories-col">
+        {column.map(({ story, order }) => (
+          <StoryBox story={story} order={order} />
+        ))}
+      </div>
+    ))
+  }
+</div>

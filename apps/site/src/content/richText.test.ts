@@ -38,10 +38,10 @@ describe('richTextToHtml', () => {
     const image = {
       type: 'upload',
       value: { filename: 'beck.jpg', alt: 'Beck' },
-      fields: { alignment: 'left', size: 'sm', linkUrl: 'https://beck.example' },
+      fields: { alignment: 'left', size: 'sm', linkUrl: 'donate.php' },
     };
     expect(richTextToHtml(state(image))).toBe(
-      '<p><a href="https://beck.example" target="_blank" rel="noopener noreferrer">' +
+      '<p><a href="/donate" target="_blank" rel="noopener noreferrer">' +
         '<img class="lexical-image lexical-image--left lexical-image--sm" ' +
         'src="https://res.cloudinary.com/demo/image/upload/beck.jpg" alt="Beck" loading="lazy" />' +
         '</a></p>',

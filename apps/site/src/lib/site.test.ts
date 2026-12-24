@@ -1,8 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { PORTED_ROUTES, redirectFor, siteHref } from './site';
+import { contentUrl, redirectFor, siteHref } from './site';
+
+describe('siteHref', () => {
+  it.each([
+    ['index.php', '/'],
+    ['concerts.php', '/concerts'],
+    ['madness.php', 'https://www.ynotradio.net/madness.php'],
+  ])('%s → %s', (file, href) => {
+    expect(siteHref(file)).toBe(href);
+  });
+});
 
 describe('redirectFor', () => {
   it.each([
+    ['/index.php', '/'],
     ['/pages.php?page=top225of2025', '/pages?page=top225of2025'],
     ['/nerds', '/pages?page=words-with-nerds'],
     ['/nerds.php', '/pages?page=words-with-nerds'],
@@ -17,14 +28,19 @@ describe('redirectFor', () => {
   });
 });
 
-describe('siteHref', () => {
-  it('sends unported pages to the PHP site', () => {
-    expect(siteHref('index.php')).toBe('https://www.ynotradio.net/index.php');
-  });
-
-  it('keeps ported pages on this app', () => {
-    PORTED_ROUTES.add('/example');
-    expect(siteHref('example.php')).toBe('/example');
-    PORTED_ROUTES.delete('/example');
+describe('contentUrl', () => {
+  it.each([
+    ['donate.php', '/donate'],
+    ['pages.php?page=shows', '/pages?page=shows'],
+    ['nerds.php', '/pages?page=words-with-nerds'],
+    ['images/rodney.png', 'https://www.ynotradio.net/images/rodney.png'],
+    ['/concerts', '/concerts'],
+    ['https://www.mixcloud.com/a?b=1', 'https://www.mixcloud.com/a?b=1'],
+    ['javascript:alert(1)', ''],
+    ['//evil.example', ''],
+    ['', ''],
+    [null, ''],
+  ])('%s → %s', (value, url) => {
+    expect(contentUrl(value)).toBe(url);
   });
 });
