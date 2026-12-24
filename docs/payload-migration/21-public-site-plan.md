@@ -2,7 +2,7 @@
 
 [← Back to Index](./README.md)
 
-**Status:** Step 3 is next · **Decided:** December 2026
+**Status:** Step 4 is next · **Decided:** December 2026
 
 ## Decision
 
@@ -37,7 +37,7 @@ src/          PHP, until it is retired (Chapter 17)
 
 1. **Spike: done, it works.** `/concerts` ran in Astro 7 on Netlify through the Local API with a read-only database login. 53 of 54 rows matched PHP. See [Spike results](#spike-results).
 2. **Nx and Yarn workspaces: done.** The admin stays at the root, so CI, Docker and Netlify paths don't change. `yarn nx run-many -t lint test` runs every app. Nx Cloud and analytics are off in `nx.json`.
-3. **`apps/site`.** Port `/concerts` and the header, sidebar and footer from `app/(site)`. Reuse its query functions, and compare the output with PHP as `e2e/next-site-concerts.spec.ts` does.
+3. **`apps/site`: done.** It has the page shell and `/concerts`. [`apps/site/README.md`](../../apps/site/README.md) covers how to add a page and compare it with PHP.
 4. **Separate Netlify project.** Move `next.ynotradio.net` to it.
 5. **Remove `app/(site)`** from the admin, and drop `next.ynotradio.net` from the admin project's `PAYLOAD_CSRF`.
 6. **Move the admin to `apps/admin`.** This touches CI, the Dockerfiles, `bin/` and `netlify.toml`.
@@ -53,13 +53,13 @@ What `apps/site` needs:
 - **Cloudinary variables on the site project.** `payload.config.ts` throws in production without them. Only the cloud name is used, so the key and secret can be placeholders.
 - **Its own ESLint setup.** The root config only covers files in the root `tsconfig.json`.
 
-The one mismatched row has `<br>` in `ticketInfo`. PHP renders it as a line break, and the query functions from #973 print it as text.
+The one mismatched row has `<br>` in `ticketInfo`. PHP renders it as a line break, and the query functions from #973 print it as text. `apps/site` renders it as PHP does.
 
 Not tested: building on Netlify (the spike was built locally and uploaded).
 
 ## Rules
 
-- **Pages call shared query functions, never `payload.find()` directly.** The Local API skips access control by default, so those functions must filter to published content. Enforce this with a lint rule.
+- **Pages call shared query functions, never `payload.find()` directly.** The Local API skips access control by default, so those functions must filter to published content. ESLint enforces this in `apps/site`.
 - **Only the admin project runs migrations.**
 - **The site uses a read-only Neon role** and its own `PAYLOAD_SECRET`. Pages that write, such as voting, need a separate decision.
 - **Both apps use the same Payload version.**
