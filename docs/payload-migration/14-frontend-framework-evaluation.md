@@ -1316,6 +1316,17 @@ Regardless of framework choice, the CSS approach should lean into modern platfor
 - No Tailwind required (but compatible with all options if you want it)
 - No PostCSS required for new projects (optional for minification)
 
+### Under consideration: Argot
+
+[Argot](https://argot-css.dev/) (`argot-css`, MIT, by Keith J. Grant) is a small build-time toolkit for plain CSS: an `@import` bundler with linting and minifying, a starter `@layer` scaffold, a shared vocabulary of semantic token names, and a palette generator that makes 16 shades from each seed colour. It's an optional helper for the vanilla CSS + tokens approach above, not a framework, so it isn't scored in the comparison matrix.
+
+- ✅ Fits the plan: the output is a plain CSS file, and the scaffold already uses `@layer` and custom properties. Several token names match the sketch above (`--space-*`, `--font-display`, `--font-body`).
+- ✅ Usable in parts. The token names and palette can be generated once and kept as ordinary CSS, with no ongoing dependency.
+- ⚠️ Very new: first published November 2026, `0.2.0` as of 2026-12-23, one main author. Its docs call it beta and say token names may change before 1.0.
+- ⚠️ The processor overlaps with what Astro and SvelteKit already do through Vite. It's most useful with 11ty, which has no bundler. It adds about 70 dev packages (Stylelint, cssnano, PostCSS) and needs Node 22.18+.
+
+**Leaning:** try the token names and palette generator when writing `tokens.css` for the prototype. Leave the processor out unless 11ty wins and needs a CSS build step.
+
 ### Creative Design Enablers
 
 A radio station site should feel alive. Modern CSS enables this without JS:
@@ -1569,9 +1580,23 @@ Move everything to Netlify in one go, with no CSS or component cleanup. Netlify 
 
 ---
 
+## JavaScript Guidelines for the Redesign
+
+Adapted from Alex Russell's [Contemporary Web Architecture Repair Playbook](https://infrequently.org/2026/12/contemporary-web-architecture-repair-playbook/) (Dec 2026). It is written for teams rescuing SPA-heavy sites, so these are the parts that apply to starting fresh. They cover the public site only, not the Payload admin, which is an editor tool with long sessions.
+
+- **Budget JavaScript per page, enforced in CI from the first commit.** Start at 20 kB gzipped of first-party script. (The article sets no total budget; it uses 20K gzipped as the size above which a script deserves an audit.) Going over needs a written reason in the PR.
+- **HTML first.** Voting, polls and other forms work as plain HTML form posts, then get enhanced. Client-side behavior lives in small islands or web components, loaded only on the pages that use them.
+- **Recent browsers only.** Support a rolling window (the article suggests 18 months or less), with no polyfills. Check analytics for the real device mix and revisit yearly.
+- **Test on a cheap Android phone**, not only a laptop.
+- **Check session length before choosing client-side navigation.** The article's rule of thumb: if most sessions have fewer than ten navigations, plan a path away from SPA technology. This bears directly on the in-page player question below.
+
+**Suggested default:** keep "Listen Live" as a link or popup and prototype Astro and 11ty + HTMX, unless analytics show long sessions or an in-page player is a firm requirement.
+
+---
+
 ## Next Steps
 
-1. **Decide on the player.** Does the redesign need an in-page audio player that survives navigation, or is a "Listen Live" link or popup enough? Without an in-page player, prototype **11ty + htmx** and **Astro**. With one, prototype **SvelteKit** and **Next.js in the Payload app** (Astro with `transition:persist` is the fallback).
+1. **Decide on the player.** Does the redesign need an in-page audio player that survives navigation, or is a "Listen Live" link or popup enough? Check session length in analytics first (see [JavaScript Guidelines](#javascript-guidelines-for-the-redesign)). Without an in-page player, prototype **11ty + htmx** and **Astro**. With one, prototype **SvelteKit** and **Next.js in the Payload app** (Astro with `transition:persist` is the fallback).
 
 2. **Pick one or two to prototype.** Build the concerts page and one interactive feature (MRM voting or Top 11) in the chosen framework(s), deployed behind the [PHP proxy](#recommended-pattern-page-by-page-replacement-behind-a-proxy) so the prototype runs alongside the real site. A day of prototyping will reveal more than any evaluation document. Use the pair from step 1, with **Lit 3** for any client-side widget on the 11ty or Astro path. Pin to stable releases (11ty 3.x, htmx 2.x or 4.x, Astro 7, SvelteKit 3), not the Build Awesome v4 alpha or a Qwik/Stencil RC.
 

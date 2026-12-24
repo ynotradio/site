@@ -41,9 +41,6 @@
           'table.css',
           'forms.css',
           'buttons.css',
-          'classic.css',
-          'classic.date.css',
-          'classic.time.css',
           'yearendpoll.css',
       ];
 
@@ -63,9 +60,6 @@
       <?php
       $js_dir = __DIR__ . '/../js/';
       $common_js_files = [
-          'picker.js',
-          'picker.date.js',
-          'picker.time.js',
           'legacy.js',
           'init.js',
       ];

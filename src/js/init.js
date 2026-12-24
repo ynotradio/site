@@ -1,7 +1,4 @@
 $(document).ready(function() {
-  $('.date').pickadate();
-  $('.time').pickatime();
-
   // ── Mobile header: Recently Played panel toggle ──
   var $headerMobile = $('.header-mobile');
   var $onAirBtn = $('.action-btn--onair');
