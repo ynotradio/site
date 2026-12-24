@@ -1,0 +1,20 @@
+---
+import type { ScheduleDay } from '../../content/schedule';
+
+interface Props {
+  day: ScheduleDay;
+}
+
+const { label, shows } = Astro.props.day;
+---
+
+<tr class="subheader"><td colspan="3">{label}</td></tr>
+{
+  shows.map(({ time, hostHtml, noteHtml }) => (
+    <tr>
+      <td>{time}</td>
+      <td set:html={hostHtml} />
+      <td set:html={noteHtml} />
+    </tr>
+  ))
+}
