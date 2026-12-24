@@ -33,3 +33,13 @@ src/lib/          Helpers with no Payload or Astro dependency
 | `LEGACY_SITE_URL`                                | Where links to unported pages go. Defaults to `https://www.ynotradio.net`      |
 
 `astro dev` skips the password.
+
+## Netlify
+
+The site has its own Netlify project, separate from the admin's.
+
+- **Package directory:** `apps/site`, which makes Netlify read `apps/site/netlify.toml`. Leave the base directory empty.
+- **Environment:** set the variables above in the Netlify dashboard. Functions can't read variables from `netlify.toml`.
+- **Database:** use a read-only role limited to the tables `src/content/` queries. Never give this project a role that can write or run migrations.
+
+Try the build locally with `netlify build --offline --filter @ynotradio/site`.
