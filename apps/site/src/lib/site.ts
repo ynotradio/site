@@ -4,7 +4,15 @@ export const LEGACY_SITE_URL = (process.env.LEGACY_SITE_URL ?? 'https://www.ynot
 );
 
 /** Routes this app serves. Everything else links to the PHP site until it is ported. */
-export const PORTED_ROUTES = new Set(['/concerts', '/deejays', '/schedule', '/cdoftheweek']);
+export const PORTED_ROUTES = new Set([
+  '/aboutus',
+  '/cdoftheweek',
+  '/concerts',
+  '/deejays',
+  '/mobile',
+  '/schedule',
+  '/ymail',
+]);
 
 const toRoute = (phpFile: string) => `/${phpFile.replace(/\.php$/, '')}`;
 
