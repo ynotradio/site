@@ -1,0 +1,31 @@
+---
+import logo from '@repo/src/imgs/ynot-logo.svg?url';
+import type { NowPlaying } from '../../lib/nowPlaying';
+import { siteHref } from '../../lib/site';
+import NowPlayingMarquee from './NowPlayingMarquee.astro';
+import PlayerActions from './PlayerActions.astro';
+import RecentlyPlayed from './RecentlyPlayed.astro';
+
+interface Props {
+  onAir: string;
+  nowPlaying: NowPlaying;
+}
+
+const { onAir, nowPlaying } = Astro.props;
+---
+
+<div class="header-mobile">
+  <a class="header-mobile__brand" href={siteHref('index.php')} aria-label="Y-Not Radio home">
+    <img src={logo} alt="" />
+  </a>
+  <PlayerActions onAir={onAir} />
+  <RecentlyPlayed tracks={nowPlaying.recent} />
+  <NowPlayingMarquee nowPlaying={nowPlaying} />
+</div>
+
+<style>
+  /* The PHP site's quirks mode leaves no gap under the logo. */
+  .header-mobile__brand {
+    line-height: 0;
+  }
+</style>

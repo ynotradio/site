@@ -1,0 +1,23 @@
+---
+import type { Ad } from '../../content/ads';
+
+interface Props {
+  ads: Ad[];
+}
+
+const { ads } = Astro.props;
+---
+
+{
+  ads.length > 0 && (
+    <div class="feature-box ads">
+      {ads.map(({ name, picUrl, webUrl }) => (
+        <div>
+          <a href={webUrl} target="_blank" rel="noopener noreferrer">
+            <img src={picUrl} alt={name} />
+          </a>
+        </div>
+      ))}
+    </div>
+  )
+}

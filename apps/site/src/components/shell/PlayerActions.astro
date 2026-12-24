@@ -1,0 +1,44 @@
+---
+interface Props {
+  onAir: string;
+}
+
+const { onAir } = Astro.props;
+---
+
+{/* RecentlyPlayed and MobileDrawer listen for clicks on the button that names them in aria-controls. */}
+<div class="header-mobile__actions" role="group" aria-label="Player controls">
+  <a
+    class="action-btn action-btn--live"
+    href="https://player.live365.com/ynotradio"
+    target="_blank"
+    rel="noopener"
+  >
+    <span class="action-btn__icon" aria-hidden="true">▶</span>
+    <span class="action-btn__label">Listen Live</span>
+  </a>
+  <button
+    type="button"
+    class="action-btn action-btn--onair"
+    aria-expanded="false"
+    aria-controls="np-panel"
+  >
+    <span class="action-btn__row">
+      <span class="onair-dot" aria-hidden="true"></span>
+      <span class="action-btn__eyebrow">On Air</span>
+    </span>
+    <span class="action-btn__row">
+      <span class="action-btn__label">{onAir || 'Y-Not Radio'}</span>
+      <span class="action-btn__chevron" aria-hidden="true">▾</span>
+    </span>
+  </button>
+  <button
+    type="button"
+    class="action-btn action-btn--menu"
+    aria-expanded="false"
+    aria-controls="mobile-drawer"
+  >
+    <span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="action-btn__label">Menu</span>
+  </button>
+</div>

@@ -1,0 +1,80 @@
+---
+import logo from '@repo/src/imgs/ynot-logo.svg?url';
+import type { Track } from '../../lib/nowPlaying';
+import { NAV } from '../../lib/site';
+import TrackName from './TrackName.astro';
+
+interface Props {
+  path: string;
+  onAir: string;
+  track: Track;
+}
+
+const { path, onAir, track } = Astro.props;
+---
+
+<div class="mobile-drawer-overlay" data-drawer-close></div>
+<aside id="mobile-drawer" class="mobile-drawer" aria-hidden="true" aria-label="Site menu" inert>
+  <div class="mobile-drawer__logo">
+    <img src={logo} alt="Y-Not Radio" />
+    <button type="button" class="mobile-drawer__close" aria-label="Close menu" data-drawer-close>
+      &times;
+    </button>
+  </div>
+  {
+    onAir && (
+      <div class="mobile-drawer__onair">
+        <span class="mobile-drawer__onair-dot" aria-hidden="true" />
+        On Air: {onAir}
+      </div>
+    )
+  }
+  <div class="mobile-drawer__np">
+    <span class="mobile-drawer__np-label">Now Playing</span>
+    <span class="mobile-drawer__np-track" data-live="drawer"><TrackName track={track} /></span>
+  </div>
+  <nav class="mobile-drawer__nav" aria-label="Primary">
+    {
+      NAV.map(({ href, route, title }) => (
+        <a
+          href={href}
+          class:list={[{ active: route === path }]}
+          aria-current={route === path ? 'page' : undefined}
+        >
+          {title}
+        </a>
+      ))
+    }
+  </nav>
+  <div class="mobile-drawer__social">
+    <a href="https://www.facebook.com/ynotradio" target="_blank" rel="noopener" aria-label="Facebook">
+      f
+    </a>
+    <a href="https://twitter.com/ynotradio" target="_blank" rel="noopener" aria-label="Twitter">t</a>
+  </div>
+</aside>
+
+<script>
+  const setOpen = (open: boolean) => {
+    const drawer = document.querySelector<HTMLElement>('#mobile-drawer');
+    const button = document.querySelector<HTMLElement>('[aria-controls="mobile-drawer"]');
+    if (!drawer || drawer.inert === !open) return;
+
+    drawer.inert = !open;
+    drawer.setAttribute('aria-hidden', String(!open));
+    button?.setAttribute('aria-expanded', String(open));
+    document.querySelector('.mobile-drawer-overlay')?.classList.toggle('is-open', open);
+    document.querySelector('.header-mobile')?.classList.toggle('is-marquee-paused', open);
+    document.body.classList.toggle('drawer-open', open);
+    (open ? drawer.querySelector<HTMLElement>('.mobile-drawer__close') : button)?.focus();
+  };
+
+  document.addEventListener('click', ({ target }) => {
+    const element = target as Element;
+    if (element.closest('[aria-controls="mobile-drawer"]')) setOpen(true);
+    if (element.closest('[data-drawer-close]')) setOpen(false);
+  });
+  document.addEventListener('keydown', ({ key }) => {
+    if (key === 'Escape') setOpen(false);
+  });
+</script>
