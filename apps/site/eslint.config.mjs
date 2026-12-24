@@ -18,6 +18,12 @@ export default tseslint.config(
             message:
               'The Local API skips access control. Add a query to src/content that filters to published content.',
           })),
+          patterns: [
+            {
+              group: ['**/content/client'],
+              message: 'Only src/content may query Payload directly.',
+            },
+          ],
         },
       ],
     },
