@@ -1,6 +1,6 @@
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import type { Meta, StoryObj } from '../../lib/story';
-import { legacyContrast, mobile, nowPlaying } from './fixtures';
+import { legacyContrast, mobile, type Meta, type StoryObj } from '../../lib/story';
+import { nowPlaying } from './fixtures';
 import MobileHeader from './MobileHeader.astro';
 
 const meta: Meta<typeof MobileHeader> = {

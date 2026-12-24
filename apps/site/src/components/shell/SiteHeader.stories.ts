@@ -1,7 +1,7 @@
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import type { Meta, StoryObj } from '../../lib/story';
+import { legacyContrast, mobile, type Meta, type StoryObj } from '../../lib/story';
 import { swapLiveElements } from '../../scripts/refreshNowPlaying';
-import { legacyContrast, mobile, nothingPlaying, nowPlaying } from './fixtures';
+import { nothingPlaying, nowPlaying } from './fixtures';
 import SiteHeader from './SiteHeader.astro';
 
 const meta: Meta<typeof SiteHeader> = {

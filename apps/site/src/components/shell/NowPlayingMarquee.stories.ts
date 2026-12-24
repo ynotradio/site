@@ -1,6 +1,6 @@
 import { expect, within } from 'storybook/test';
-import type { Meta, StoryObj } from '../../lib/story';
-import { mobile, nothingPlaying, nowPlaying } from './fixtures';
+import { mobile, type Meta, type StoryObj } from '../../lib/story';
+import { nothingPlaying, nowPlaying } from './fixtures';
 import NowPlayingMarquee from './NowPlayingMarquee.astro';
 
 const meta: Meta<typeof NowPlayingMarquee> = {

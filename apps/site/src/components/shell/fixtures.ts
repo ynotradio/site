@@ -19,10 +19,3 @@ export const nothingPlaying: NowPlaying = {
   current: { artist: '', title: 'Y-Not Radio', art: '' },
   recent: [],
 };
-
-export const mobile = { viewport: { value: 'mobile1' } };
-
-/** The red-on-grey labels in src/style fail contrast. The live PHP site shares that CSS. */
-export const legacyContrast = {
-  a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
-};

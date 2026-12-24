@@ -12,3 +12,11 @@ export type StoryObj<T extends AstroComponent> = StoryAnnotations<
   ComponentProps<T>,
   Partial<ComponentProps<T>>
 >;
+
+/** Globals for a phone-sized story. */
+export const mobile = { viewport: { value: 'mobile1' } };
+
+/** Some reds in src/style fail contrast. The live PHP site shares that CSS. */
+export const legacyContrast = {
+  a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
+};

@@ -1,6 +1,5 @@
 import { expect, within } from 'storybook/test';
-import type { Meta, StoryObj } from '../../lib/story';
-import { mobile } from './fixtures';
+import { mobile, type Meta, type StoryObj } from '../../lib/story';
 import PlayerActions from './PlayerActions.astro';
 
 const meta: Meta<typeof PlayerActions> = {
