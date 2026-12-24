@@ -1,0 +1,25 @@
+---
+import type { NewSong } from '../../content/newMusic';
+
+interface Props {
+  song: NewSong;
+}
+
+const { artist, title, url } = Astro.props.song;
+---
+
+{`${artist} — `}{
+  url ? (
+    <a href={url} target="_blank" rel="noopener noreferrer">
+      {title}
+    </a>
+  ) : (
+    title
+  )
+}
+
+<style>
+  a {
+    text-decoration: underline;
+  }
+</style>
