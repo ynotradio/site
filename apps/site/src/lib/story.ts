@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'astro/types';
 import type { ComponentAnnotations, StoryAnnotations, WebRenderer } from 'storybook/internal/types';
+import { userEvent, waitFor } from 'storybook/test';
 
 // The constraint Astro puts on ComponentProps.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -12,6 +13,16 @@ export type StoryObj<T extends AstroComponent> = StoryAnnotations<
   ComponentProps<T>,
   Partial<ComponentProps<T>>
 >;
+
+/** Retries the click, because a component's script can load after its story renders. */
+export const clickUntil = (element: Element, assertion: () => Promise<void>) =>
+  waitFor(
+    async () => {
+      await userEvent.click(element);
+      await assertion();
+    },
+    { timeout: 10_000 },
+  );
 
 /** Globals for a phone-sized story. */
 export const mobile = { viewport: { value: 'mobile1' } };

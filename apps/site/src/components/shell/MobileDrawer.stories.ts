@@ -1,5 +1,5 @@
-import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { legacyContrast, mobile, type Meta, type StoryObj } from '../../lib/story';
+import { expect, within } from 'storybook/test';
+import { clickUntil, legacyContrast, mobile, type Meta, type StoryObj } from '../../lib/story';
 import { nowPlaying } from './fixtures';
 import MobileDrawer from './MobileDrawer.astro';
 
@@ -37,9 +37,6 @@ export const ClosesFromButton: Story = {
   play: async ({ canvasElement }) => {
     const drawer = await open(canvasElement);
     const close = within(drawer).getByRole('button', { name: 'Close menu' });
-    await waitFor(async () => {
-      await userEvent.click(close);
-      await expect(drawer).toHaveAttribute('aria-hidden', 'true');
-    });
+    await clickUntil(close, () => expect(drawer).toHaveAttribute('aria-hidden', 'true'));
   },
 };

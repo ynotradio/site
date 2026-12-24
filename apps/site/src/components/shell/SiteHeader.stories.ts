@@ -1,5 +1,5 @@
-import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { legacyContrast, mobile, type Meta, type StoryObj } from '../../lib/story';
+import { expect, userEvent, within } from 'storybook/test';
+import { clickUntil, legacyContrast, mobile, type Meta, type StoryObj } from '../../lib/story';
 import { swapLiveElements } from '../../scripts/refreshNowPlaying';
 import { nothingPlaying, nowPlaying } from './fixtures';
 import SiteHeader from './SiteHeader.astro';
@@ -23,11 +23,9 @@ export const Mobile: Story = { globals: mobile };
 const openDrawer = async (canvasElement: HTMLElement) => {
   const canvas = within(canvasElement);
   const menu = canvas.getByRole('button', { name: 'Menu' });
-  // Retried because the component's script can load after the story renders.
-  await waitFor(async () => {
-    await userEvent.click(menu);
-    await expect(canvas.getByRole('button', { name: 'Close menu' })).toHaveFocus();
-  });
+  await clickUntil(menu, () =>
+    expect(canvas.getByRole('button', { name: 'Close menu' })).toHaveFocus(),
+  );
   return menu;
 };
 
