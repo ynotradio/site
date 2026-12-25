@@ -67,13 +67,15 @@ steps:
       queue: "default"
 
   # Public site (apps/site). Its component tests are Storybook stories run in
-  # Chromium, so unlike the admin's a11y step they block a merge.
+  # Chromium, so unlike the admin's a11y step they block a merge. The smoke test
+  # builds the site and requests every page, with a seeded Postgres behind it.
   - label: ":astro: Public Site"
     key: "site"
     command: |
       corepack enable && yarn install --immutable && \
       npx playwright install --with-deps chromium && \
-      yarn nx run-many -p @ynotradio/site -t lint typecheck test test:storybook build --output-style=stream
+      yarn nx run-many -p @ynotradio/site -t lint typecheck test test:storybook --output-style=stream && \
+      bash .buildkite/scripts/run-site-smoke.sh
     plugins:
       - docker#v5.11.0:
           image: "node:22"
