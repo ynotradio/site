@@ -60,4 +60,18 @@ The site has its own Netlify project, separate from the admin's.
 - **Environment:** set the variables above in the Netlify dashboard. Functions can't read variables from `netlify.toml`.
 - **Database:** use a read-only role limited to the tables `src/content/` queries. Never give this project a role that can write or run migrations.
 
+A new page can need more tables. These cover the current ones:
+
+```sql
+GRANT SELECT ON
+  ads, artists, artists_rels, cdoftheweek, concerts, concerts_rels, djs, djs_rels, media,
+  modern_rock_madness_groups, modern_rock_madness_groups_rels, modern_rock_madness_matches,
+  modern_rock_madness_tournaments, ondemand, ondemand_rels, pages, people, posts, records, shows,
+  songs, top11_contests, top11_contests_entries, top11_contests_nominees, venues, year_end_polls,
+  year_end_staff_picks, year_end_staff_picks_albums, year_end_staff_picks_songs
+TO <site role>;
+```
+
+Leave out `users` and every table of votes or contestants.
+
 Try the build locally with `netlify build --offline --filter @ynotradio/site`.
