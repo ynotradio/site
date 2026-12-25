@@ -1,0 +1,20 @@
+---
+import ContactForm from '../components/info/ContactForm.astro';
+import Site from '../layouts/Site.astro';
+
+const header = (name: string) => Astro.request.headers.get(name) ?? '';
+---
+
+<Site title="Contact Us">
+  <h1>Drop us a line!</h1>
+  <ContactForm browser={header('user-agent')} referrer={header('referer')} />
+  <div class="center top-spacer_20">
+    To make a request e-mail the <a href="/deejays">DJ</a> currently on air or text to 707-800-YNOT (9668).
+  </div>
+</Site>
+
+<style>
+  a {
+    text-decoration: underline;
+  }
+</style>
