@@ -37,21 +37,10 @@ src/          PHP, until it is retired (Chapter 17)
 
 1. **Spike: done, it works.** `/concerts` ran in Astro 7 on Netlify through the Local API with a read-only database login. 53 of 54 rows matched PHP. See [Spike results](#spike-results).
 2. **Nx and Yarn workspaces: done.** The admin stays at the root, so CI, Docker and Netlify paths don't change. `yarn nx run-many -t lint test` runs every app. Nx Cloud and analytics are off in `nx.json`.
-3. **`apps/site`: done.** It has every page visitors read. See [Pages](#pages) for what still runs on PHP. [`apps/site/README.md`](../../apps/site/README.md) covers how to add a page and compare it with PHP.
+3. **`apps/site`: done.** It has every page visitors read. See [Missing before launch](#missing-before-launch) for what still runs on PHP. [`apps/site/README.md`](../../apps/site/README.md) covers how to add a page and compare it with PHP.
 4. **Separate Netlify project.** `apps/site/netlify.toml` is ready. Create the project and move `next.ynotradio.net` to it.
 5. **Remove `app/(site)` from the admin: done.** Once `next.ynotradio.net` has moved, drop it from the admin project's `PAYLOAD_CSRF`.
 6. **Move the admin to `apps/admin`.** This touches CI, the Dockerfiles, `bin/` and `netlify.toml`.
-
-## Pages
-
-Every page visitors read is ported. The site answers old `.php` addresses with redirects.
-
-The PHP site still handles these, so they need replacing before it is retired:
-
-- **Voting** for the Top 11, Modern Rock Madness and the year-end poll. "Log in to vote" links to PHP's Auth0 login and its ballots.
-- **Contact form email.** The form posts to `contact.php`.
-- **`madness_view.php` and `madness_sandbox.php`.** The sandbox opens from Payload's Preview button.
-- **Images** under `/images` and `/imgs`.
 
 ## Spike results
 
@@ -78,7 +67,7 @@ Not tested: building on Netlify (the spike was built locally and uploaded).
 
 ## Missing before launch
 
-Every public PHP page has a version in `apps/site`. These parts still depend on PHP or on a decision:
+Every public PHP page has a version in `apps/site`, except `madness_view.php`, and old `.php` addresses redirect. These parts still depend on PHP or on a decision:
 
 | Gap                                                           | Today                                                 | Needs                                                                  |
 | ------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------- |
