@@ -82,12 +82,25 @@ Every public PHP page has a version in `apps/site`. These parts still depend on 
 
 Not tested: Netlify building the site, Netlify's cache, and playing On Demand audio from OpenDrive.
 
-## Before `www` moves to Netlify
+## Moving `www` to Netlify
 
-Unported pages will be proxied to PHP, so PHP needs these first:
+PHP keeps running at its own address, `php.ynotradio.net`, for voting, the contact form and old images. PHP sends voters back to whatever host they logged in on, so it needs no code changes and no proxy.
 
-- A configured public host in place of `$_SERVER['HTTP_HOST']`, and `UseCanonicalName On` in Apache.
-- The client IP from `X-Nf-Client-Connection-Ip`, trusted only after verifying Netlify's signed proxy header (`x-nf-sign`).
+Everything up to step 4 can be done and tested while `www` is still PHP.
+
+1. **DNS:** point `php.ynotradio.net` at the PHP server.
+2. **PHP server:**
+   - Accept the new name. Today the server adds `www.` to any other name, so `php.ynotradio.net` redirects to `www.php.ynotradio.net`.
+   - Get a certificate that covers it. The current one covers only `www.ynotradio.net` and `ynotradio.net`.
+   - Send `X-Robots-Tag: noindex` for this name, so search engines don't list each page twice.
+3. **Auth0:** add `/top11`, `/madness` and `/yearendpoll` on the new host to the allowed callback URLs. Add the same three and `/` to the allowed logout URLs.
+4. **Netlify:** set `LEGACY_SITE_URL=https://php.ynotradio.net` on `ynotradio-site`, and on `ynotradio-admin` for its preview links. Redeploy both. Then use `next.ynotradio.net` to log in to vote, send a contact message, and open an old `/images` address.
+5. **Launch:** add `www.ynotradio.net` to the `ynotradio-site` project, set `PUBLIC_SITE_LIVE=true`, and redeploy. This also opens `next.ynotradio.net` to everyone.
+6. **DNS:** change the `www` CNAME from `ynotradio.net` to `ynotradio-site.netlify.app`. Lower its TTL the day before. Netlify may only issue the certificate after this change, so pick a quiet hour. Leave `ynotradio.net` on the PHP server, which redirects it to `www`.
+7. **Check** voting, the contact form, an old image and `/sitemap.xml` on `www`.
+8. **PHP server's certificate:** once the move is final, reissue it without `www`. Its renewal would probably fail with `www` still listed. The current one expires on February 17, 2027.
+
+**To undo:** change the `www` CNAME back to `ynotradio.net`. This works until step 8.
 
 ## Out of scope for now
 
