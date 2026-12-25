@@ -67,9 +67,9 @@ const [onAir, ads, nowPlaying] = await Promise.all([
         </main>
         {
           sidebar && (
-            <div class="three columns">
+            <aside class="three columns" aria-label="Sponsors and links">
               <SiteSidebar ads={ads} />
-            </div>
+            </aside>
           )
         }
       </div>

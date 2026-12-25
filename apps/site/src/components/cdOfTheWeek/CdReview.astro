@@ -11,10 +11,16 @@ const label = album.label ? ` (${album.label})` : '';
 ---
 
 <article>
-  <h3>{album.artist} - <em>{album.title}</em>{label}</h3>
+  <h3 aria-level="2">{album.artist} - <em>{album.title}</em>{label}</h3>
   <div class="review">
     <AlbumCover album={album} artistUrl={artistUrl} />
     <Fragment set:html={reviewHtml} />
   </div>
   {reviewer && <div class="footnote">Review by {reviewer}</div>}
 </article>
+
+<style>
+  .review :global(p a) {
+    text-decoration: underline;
+  }
+</style>
