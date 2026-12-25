@@ -1,0 +1,138 @@
+---
+import type { Match } from '../../content/madness';
+import { LEGACY_SITE_URL } from '../../lib/site';
+
+interface Props {
+  /** The match being played. */
+  match: Match;
+}
+
+const { bands, endTime, sponsor, sponsorMessage } = Astro.props.match;
+const [first, second] = bands;
+// The PHP site takes the votes.
+const loginUrl = `${LEGACY_SITE_URL}/auth_login.php?returnTo=/madness`;
+---
+
+<div class="card">
+  <table>
+    <tbody>
+      <tr>
+        <td class="band">
+          {first.name}
+          {first.sponsor && <div class="band-sponsor">Sponsored by: {first.sponsor}</div>}
+        </td>
+        <td class="timer" rowspan="2" data-ends-at={endTime}>--:--:--</td>
+        <td class="band">
+          {second.name}
+          {second.sponsor && <div class="band-sponsor">Sponsored by: {second.sponsor}</div>}
+        </td>
+      </tr>
+      <tr>
+        {bands.map(({ imageUrl }) => <td>{imageUrl && <img src={imageUrl} alt="" />}</td>)}
+      </tr>
+      <tr>
+        <td><a href={loginUrl}>Log in to vote</a></td>
+        <td></td>
+        <td><a href={loginUrl}>Log in to vote</a></td>
+      </tr>
+    </tbody>
+  </table>
+  {
+    sponsor && (
+      <div class="match-sponsor">
+        <strong>Match sponsored by: {sponsor}</strong>
+        {sponsorMessage && <div>{sponsorMessage}</div>}
+      </div>
+    )
+  }
+</div>
+
+<script>
+  import { startCountdown } from '../../scripts/madness';
+
+  document.querySelectorAll<HTMLElement>('[data-ends-at]').forEach(startCountdown);
+</script>
+
+<style>
+  .card {
+    padding: 20px 0 0;
+    text-align: center;
+  }
+
+  table {
+    border-collapse: collapse;
+    margin: auto;
+  }
+
+  td {
+    text-align: center;
+  }
+
+  .band {
+    font-weight: bold;
+    width: 350px;
+  }
+
+  .timer {
+    font-family: 'Courier New', monospace;
+    font-size: 24px;
+    font-weight: bold;
+    vertical-align: middle;
+    white-space: nowrap;
+    width: 100px;
+  }
+
+  img {
+    display: block;
+    height: auto;
+    margin: auto;
+    max-width: 100%;
+    width: 200px;
+  }
+
+  a {
+    background: linear-gradient(to bottom, #555, #333);
+    border: 1px solid #222;
+    border-radius: 4px;
+    color: white;
+    display: inline-block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 6px;
+    padding: 6px 20px;
+    text-decoration: none;
+  }
+
+  a:hover {
+    background: linear-gradient(to bottom, #444, #222);
+  }
+
+  .band-sponsor {
+    color: #707070;
+    font-size: 11px;
+    font-style: italic;
+    font-weight: normal;
+  }
+
+  .match-sponsor {
+    color: #592d00;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 8px 0;
+  }
+
+  @media (max-width: 767px) {
+    .band {
+      width: 50%;
+    }
+
+    .timer {
+      font-size: 16px;
+      width: auto;
+    }
+
+    a {
+      padding: 6px 10px;
+    }
+  }
+</style>

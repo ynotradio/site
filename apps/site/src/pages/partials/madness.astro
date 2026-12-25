@@ -1,0 +1,13 @@
+---
+import BracketMatch from '../../components/madness/BracketMatch.astro';
+import Scoreboard from '../../components/madness/Scoreboard.astro';
+import { getMadness } from '../../content/madness';
+
+export const partial = true;
+
+const current = (await getMadness())?.current;
+if (!current?.showScore) return new Response(null, { status: 204 });
+---
+
+<Scoreboard score={current.score} />
+<BracketMatch match={current} />

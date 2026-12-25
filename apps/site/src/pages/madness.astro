@@ -1,0 +1,52 @@
+---
+/* The bracket needs a tab stop, so keyboards can scroll it on small screens. */
+/* eslint-disable astro/jsx-a11y/no-noninteractive-tabindex */
+import Bracket from '../components/madness/Bracket.astro';
+import MatchCard from '../components/madness/MatchCard.astro';
+import Scoreboard from '../components/madness/Scoreboard.astro';
+import Timeline from '../components/madness/Timeline.astro';
+import TournamentIntro from '../components/madness/TournamentIntro.astro';
+import TournamentStatus from '../components/madness/TournamentStatus.astro';
+import { getMadness } from '../content/madness';
+import Site from '../layouts/Site.astro';
+
+const madness = await getMadness();
+// Editors check the bracket with ?preview=true before it opens.
+const preview = Astro.url.searchParams.get('preview') === 'true';
+if (!madness || (!madness.started && !preview)) {
+  return Astro.redirect('/pages?page=modern-rock-madness');
+}
+const { current } = madness;
+---
+
+<Site title="Modern Rock Madness" sidebar={false} indent={false}>
+  <TournamentIntro {...madness} />
+  {current && <MatchCard match={current} />}
+  {current?.showScore && <Scoreboard score={current.score} />}
+  <TournamentStatus {...madness} />
+  <div class="wide" role="region" aria-label="Bracket" tabindex="0">
+    <Timeline dates={madness.dates} />
+    <Bracket matches={madness.matches} current={current} />
+  </div>
+</Site>
+
+<script>
+  import { startScoreRefresh } from '../scripts/madness';
+
+  if (document.querySelector('[data-ends-at]')) startScoreRefresh();
+</script>
+
+<style>
+  /* The bracket is 957px wide, so phones and tablets scroll it sideways. */
+  @media (max-width: 959px) {
+    .wide {
+      overflow-x: auto;
+    }
+
+    .wide > :global(*) {
+      margin-left: 0;
+      margin-right: 0;
+      width: 957px;
+    }
+  }
+</style>

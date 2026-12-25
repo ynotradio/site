@@ -5,7 +5,7 @@ describe('siteHref', () => {
   it.each([
     ['index.php', '/'],
     ['concerts.php', '/concerts'],
-    ['madness.php', 'https://www.ynotradio.net/madness.php'],
+    ['auth_login.php', 'https://www.ynotradio.net/auth_login.php'],
   ])('%s → %s', (file, href) => {
     expect(siteHref(file)).toBe(href);
   });
@@ -17,7 +17,7 @@ describe('redirectFor', () => {
     ['/pages.php?page=top225of2025', '/pages?page=top225of2025'],
     ['/nerds', '/pages?page=words-with-nerds'],
     ['/nerds.php', '/pages?page=words-with-nerds'],
-    ['/madness.php?id=2', 'https://www.ynotradio.net/madness.php?id=2'],
+    ['/auth_login.php?id=2', 'https://www.ynotradio.net/auth_login.php?id=2'],
     ['/images/joey3d.jpg', 'https://www.ynotradio.net/images/joey3d.jpg'],
     ['/pages?page=top225of2025', null],
     ['/', null],
