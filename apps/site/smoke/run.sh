@@ -19,4 +19,4 @@ yarn -s payload:migrate
 run_ts bin/seed-payload.ts
 run_ts bin/seed-site-smoke.ts
 yarn -s workspace @ynotradio/site build
-NODE_ENV=production node --test apps/site/smoke/pages.smoke.mjs
+NODE_ENV=production node --test apps/site/smoke/pages.smoke.mjs apps/site/smoke/outage.smoke.mjs
