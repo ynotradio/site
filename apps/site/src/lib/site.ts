@@ -46,13 +46,29 @@ export const siteHref = (phpFile: string): string => {
   return PORTED_ROUTES.has(route) ? route : `${LEGACY_SITE_URL}/${phpFile}`;
 };
 
-/** Where an old address now lives, or null. Content and bookmarks still use `.php` links. */
+/** PHP pages with no version here. They also answer without `.php`. */
+const LEGACY_ROUTES = new Set([
+  '/auth_login',
+  '/auth_logout',
+  '/callback',
+  '/madness_sandbox',
+  '/madness_view',
+]);
+
+/**
+ * Where an old address now lives, or null. Content and bookmarks still use `.php` links, and some
+ * have capital letters or a trailing slash.
+ */
 export const redirectFor = ({ pathname, search }: Pick<URL, 'pathname' | 'search'>) => {
-  const shortcut = SHORTCUTS.get(pathname.replace(/\.php$/, ''));
-  if (shortcut) return shortcut;
-  if (/^\/[\w-]+\.php$/.test(pathname)) return siteHref(pathname.slice(1)) + search;
   if (/^\/(images|imgs)\//.test(pathname)) return LEGACY_SITE_URL + pathname;
-  return null;
+
+  const [, name, extension] = /^\/([\w-]+)(\.php)?\/?$/i.exec(pathname) ?? [];
+  if (!name) return null;
+  const route = toRoute(`${name.toLowerCase()}.php`);
+  const shortcut = SHORTCUTS.get(route);
+  if (shortcut) return shortcut;
+  if (PORTED_ROUTES.has(route)) return route === pathname ? null : route + search;
+  return extension || LEGACY_ROUTES.has(route) ? `${LEGACY_SITE_URL}${route}.php${search}` : null;
 };
 
 /** An address an editor typed, such as `donate.php`. Empty if it isn't a web address. */
