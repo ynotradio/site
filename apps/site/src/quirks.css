@@ -4,6 +4,28 @@ table {
   line-height: normal;
 }
 
+/* Editors paste forms and players with fixed widths, wider than a phone. */
+main iframe {
+  max-width: 100%;
+}
+
+@media (max-width: 767px) {
+  main img {
+    max-width: 100%;
+    object-fit: contain;
+  }
+}
+
+/* A heading for screen readers and search engines, where a picture shows the name. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 /* Quirks mode also drops the default margins at the edges of a table cell. */
 :where(td, th) > :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl):first-child {
   margin-top: 0;
