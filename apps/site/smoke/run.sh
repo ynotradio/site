@@ -11,7 +11,7 @@ esac
 unset DATABASE_URL POSTGRES_URL
 export DATABASE_SSL=disable PAYLOAD_SECRET=smoke-test-only PREVIEW_PASSWORD=smoke-test-only
 export CLOUDINARY_CLOUD_NAME=demo CLOUDINARY_API_KEY=unused CLOUDINARY_API_SECRET=unused
-unset PUBLIC_SITE_LIVE
+unset PUBLIC_SITE_LIVE LEGACY_SITE_URL
 
 run_ts() { yarn -s tsx --import ./bin/preload-nextenv-fix.mjs "$@"; }
 

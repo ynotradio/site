@@ -5,8 +5,17 @@ import { redirectFor } from './lib/site';
 
 export const onRequest = defineMiddleware(async ({ request, url }, next) => {
   const respond = async () => {
+    // PHP receives the forms. Showing a page here instead would look as if the message was sent.
+    if (!['GET', 'HEAD'].includes(request.method)) {
+      return new Response('Sorry, something is wrong on our end. Nothing was sent.', {
+        status: 405,
+        headers: { Allow: 'GET, HEAD' },
+      });
+    }
     const location = redirectFor(url);
-    if (!location) return next();
+    // If LEGACY_SITE_URL is this site's own address, redirecting to it would never end.
+    const isOwnAddress = location?.startsWith('http') && new URL(location).host === url.host;
+    if (!location || isOwnAddress) return next();
     // Pages left on PHP will move, so browsers shouldn't remember those redirects.
     const status = location.startsWith('/') ? 301 : 302;
     return new Response(null, { status, headers: { Location: location } });

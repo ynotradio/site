@@ -74,6 +74,26 @@ test('unknown addresses are a 404, and PHP addresses redirect', async () => {
   assert.equal(headers.get('location'), '/concerts');
 });
 
+test('a PHP address never redirects to itself', async () => {
+  const visit = (origin) =>
+    handler(new Request(`${origin}/images/old.jpg`, { headers: { authorization } }), context);
+  const elsewhere = await visit('http://localhost');
+  assert.equal(elsewhere.status, 302);
+  assert.equal(elsewhere.headers.get('location'), 'https://www.ynotradio.net/images/old.jpg');
+  assert.equal((await visit('https://www.ynotradio.net')).status, 404);
+});
+
+test('a form sent here by mistake says so', async () => {
+  const request = new Request('http://localhost/contact.php', {
+    method: 'POST',
+    headers: { authorization, origin: 'http://localhost' },
+    body: new URLSearchParams({ notes: 'Hello' }),
+  });
+  const res = await handler(request, context);
+  assert.equal(res.status, 405);
+  assert.match(await res.text(), /Nothing was sent/);
+});
+
 test('the preview needs its password and is never shared', async () => {
   const locked = await get('/concerts', {});
   assert.equal(locked.status, 401);
