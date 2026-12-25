@@ -6,7 +6,7 @@ import Site from '../layouts/Site.astro';
 const concerts = await getUpcomingConcerts();
 ---
 
-<Site title="Concerts">
+<Site title="Concerts" description="Upcoming concerts in and around Philadelphia, from Y-Not Radio.">
   <h1>Concerts</h1>
   <ConcertsTable concerts={concerts} />
 </Site>

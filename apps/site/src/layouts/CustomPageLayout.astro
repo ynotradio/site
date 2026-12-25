@@ -2,6 +2,7 @@
 import CustomPage from '../components/customPage/CustomPage.astro';
 import NotFound from '../components/info/NotFound.astro';
 import type { Page } from '../content/pages';
+import { customPagePath } from '../lib/site';
 import Site from './Site.astro';
 
 interface Props {
@@ -12,6 +13,11 @@ interface Props {
 const { page, sidebar } = Astro.props;
 ---
 
-<Site title={page?.title ?? 'Page not found'} sidebar={sidebar}>
+<Site
+  title={page?.title ?? 'Page not found'}
+  sidebar={sidebar}
+  image={page?.bannerUrl}
+  canonicalPath={page ? customPagePath(page.slug) : undefined}
+>
   {page ? <CustomPage page={page} /> : <NotFound />}
 </Site>

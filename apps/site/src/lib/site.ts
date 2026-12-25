@@ -37,6 +37,18 @@ const SHORTCUTS = new Map([
   ['/y100', '/pages?page=y100-20-years-gone'],
 ]);
 
+/** Custom pages with an address of their own. */
+const CUSTOM_PAGE_ROUTES = new Map([
+  ['contests', '/contests'],
+  ['donate', '/donate'],
+  ['rodney-anonymous', '/rodney'],
+  ['shows', '/shows'],
+  ['y100-rocks', '/y100rocks'],
+]);
+
+export const customPagePath = (slug: string): string =>
+  CUSTOM_PAGE_ROUTES.get(slug) ?? `/pages?page=${encodeURIComponent(slug)}`;
+
 const toRoute = (phpFile: string) =>
   phpFile === 'index.php' ? '/' : `/${phpFile.replace(/\.php$/, '')}`;
 

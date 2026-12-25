@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contentUrl, redirectFor, siteHref } from './site';
+import { contentUrl, customPagePath, PORTED_ROUTES, redirectFor, siteHref } from './site';
 
 describe('siteHref', () => {
   it.each([
@@ -33,6 +33,16 @@ describe('redirectFor', () => {
   ])('%s → %s', (from, to) => {
     const [pathname, query] = from.split('?');
     expect(redirectFor({ pathname, search: query ? `?${query}` : '' })).toBe(to);
+  });
+});
+
+describe('customPagePath', () => {
+  it.each([
+    ['rodney-anonymous', '/rodney'],
+    ['top225of2025', '/pages?page=top225of2025'],
+  ])('%s → %s', (slug, path) => {
+    expect(customPagePath(slug)).toBe(path);
+    expect(PORTED_ROUTES).toContain(path.split('?')[0]);
   });
 });
 

@@ -25,7 +25,12 @@ const { episodes, lastPage } =
 if (single && !episode) Astro.response.status = 404;
 ---
 
-<Site title="On Demand">
+<Site
+  title={episode ? `${episode.headline} | On Demand` : 'On Demand'}
+  description="Sessions, interviews and shows from Y-Not Radio to hear any time."
+  image={episode?.imageUrl}
+  canonicalPath={episode ? `${pathname}?id=${wholeNumber('id')}` : undefined}
+>
   <h1>On Demand</h1>
   {
     single && (

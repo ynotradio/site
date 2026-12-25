@@ -1,0 +1,31 @@
+---
+import defaultImage from '@repo/src/imgs/ynot-fb.jpg?url';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Shown when someone shares the page. */
+  image?: string;
+  /** The page's main address, for search engines. Leave out for error pages. */
+  canonicalPath?: string;
+}
+
+const {
+  title,
+  description = 'Y-Not Radio is the home of indie rock in Philadelphia. Listen live online to the best alternative, modern, and indie rock.',
+  image,
+  canonicalPath,
+} = Astro.props;
+const canonicalUrl = canonicalPath && new URL(canonicalPath, 'https://www.ynotradio.net').href;
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+{canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Y-Not Radio" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={new URL(image || defaultImage, Astro.url).href} />
+{canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+<meta name="twitter:card" content="summary" />
