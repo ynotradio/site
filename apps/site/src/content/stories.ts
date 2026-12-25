@@ -4,6 +4,9 @@ import { contentUrl } from '../lib/site';
 import { payloadClient } from './client';
 import { richTextToHtml, type RichText } from './richText';
 
+/** Stories show pictures 100px tall, and phones have up to three pixels in each. GIFs stay animated. */
+const IMAGE_TRANSFORM = 'c_limit,h_300,q_auto:good,f_auto';
+
 export type FrontPageStory = {
   headline: string;
   imageUrl: string;
@@ -21,7 +24,7 @@ type PostDoc = {
 
 export const toStory = (doc: PostDoc): FrontPageStory => ({
   headline: doc.headline,
-  imageUrl: cloudinaryUrl(doc.image) || contentUrl(doc.imageUrl),
+  imageUrl: cloudinaryUrl(doc.image, IMAGE_TRANSFORM) || contentUrl(doc.imageUrl),
   linkUrl: contentUrl(doc.linkUrl),
   bodyHtml: richTextToHtml(doc.content),
 });

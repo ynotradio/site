@@ -15,6 +15,14 @@ describe('toStory', () => {
       bodyHtml: '',
     });
   });
+
+  it('asks for uploads at a size that fits, not as uploaded', () => {
+    vi.stubEnv('CLOUDINARY_CLOUD_NAME', 'demo');
+    expect(toStory({ headline: 'Poll', image: { filename: 'poll' } }).imageUrl).toBe(
+      'https://res.cloudinary.com/demo/image/upload/c_limit,h_300,q_auto:good,f_auto/poll',
+    );
+    vi.unstubAllEnvs();
+  });
 });
 
 describe('getStories', () => {
