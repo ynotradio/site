@@ -1,0 +1,39 @@
+---
+import { deferMixcloudPlayers } from '../../lib/mixcloud';
+
+interface Props {
+  html: string;
+}
+---
+
+<Fragment set:html={deferMixcloudPlayers(Astro.props.html)} />
+
+<script>
+  import { startMixcloudPlayers } from '../../scripts/mixcloudPlayers';
+
+  startMixcloudPlayers();
+</script>
+
+<style is:global>
+  .mixcloud-player {
+    width: 100%;
+    border: 0;
+  }
+
+  a.mixcloud-player {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    padding: 0 16px;
+    margin-bottom: 4px;
+    background: #222;
+    color: #fff;
+    text-align: left;
+  }
+
+  a.mixcloud-player:hover,
+  a.mixcloud-player:focus-visible {
+    background: #444;
+  }
+</style>

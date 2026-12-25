@@ -1,5 +1,6 @@
 ---
 import { LEGACY_SITE_URL } from '../../lib/site';
+import HtmlWithPlayers from '../shell/HtmlWithPlayers.astro';
 
 interface Props {
   html: string;
@@ -8,5 +9,5 @@ interface Props {
 
 <div class="top11-message full_height">
   <img src={`${LEGACY_SITE_URL}/imgs/knob_11.jpg`} alt="Top 11" />
-  <Fragment set:html={Astro.props.html} />
+  <HtmlWithPlayers html={Astro.props.html} />
 </div>

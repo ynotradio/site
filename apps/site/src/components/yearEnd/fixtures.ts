@@ -14,5 +14,8 @@ export const pick: StaffPick = {
     { artist: '', title: 'Untitled' },
   ],
   albums: [{ artist: 'Wednesday', title: 'Bleeds' }],
-  playerUrls: ['about:blank', 'about:blank'],
+  playerUrls: ['songs', 'albums'].map(
+    (show) =>
+      `https://player-widget.mixcloud.com/widget/iframe/?mini=1&feed=%2Fynotradio%2F${show}%2F`,
+  ),
 };

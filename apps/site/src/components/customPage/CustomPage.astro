@@ -1,5 +1,6 @@
 ---
 import type { Page } from '../../content/pages';
+import HtmlWithPlayers from '../shell/HtmlWithPlayers.astro';
 import PageHeading from './PageHeading.astro';
 
 interface Props {
@@ -10,4 +11,4 @@ const { title, bannerUrl, centerTitle, bodyHtml } = Astro.props.page;
 ---
 
 <PageHeading title={title} bannerUrl={bannerUrl} centerTitle={centerTitle} />
-<Fragment set:html={bodyHtml} />
+<HtmlWithPlayers html={bodyHtml} />
