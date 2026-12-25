@@ -67,6 +67,21 @@ Not tested: building on Netlify (the spike was built locally and uploaded).
 - **Preview access uses a shared password** until launch. Payload's login cookie doesn't work across hosts.
 - **JavaScript stays within the [Chapter 14 guidelines](14-frontend-framework-evaluation.md#javascript-guidelines-for-the-redesign).**
 
+## Missing before launch
+
+Every public PHP page has a version in `apps/site`. These parts still depend on PHP or on a decision:
+
+| Gap                                                           | Today                                                 | Needs                                                                  |
+| ------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------- |
+| Voting: Top 11, Year End Poll, Modern Rock Madness            | Pages show results and link to PHP to log in and vote | Auth0 in the site, and a way to write votes despite the read-only role |
+| Contact form                                                  | Posts to PHP                                          | An email service, and spam protection                                  |
+| Admin's Preview buttons for polls, staff picks and Madness    | Open PHP pages                                        | A preview mode that can show drafts                                    |
+| `/images` and `/imgs`, used in older stories and custom pages | Redirect to `www`                                     | Copy them to Cloudinary or this site before PHP is retired             |
+| Error reporting                                               | Errors only reach Netlify's function log              | A service that alerts someone                                          |
+| Search listings                                               | `/sitemap.xml` and canonical addresses are ready      | Submit the sitemap in Search Console after `www` moves                 |
+
+Not tested: Netlify building the site, Netlify's cache, and playing On Demand audio from OpenDrive.
+
 ## Before `www` moves to Netlify
 
 Unported pages will be proxied to PHP, so PHP needs these first:
