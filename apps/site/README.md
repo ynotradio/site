@@ -33,7 +33,7 @@ src/lib/          Helpers with no Payload or Astro dependency
 | `PUBLIC_SITE_LIVE`                               | `true` removes the password and the `noindex` header, and turns on caching     |
 | `LEGACY_SITE_URL`                                | Where links to unported pages go. Defaults to `https://www.ynotradio.net`      |
 
-`astro dev` skips the password.
+`astro dev` skips the password. The build fails if `PUBLIC_SITE_LIVE` is `true` while `LEGACY_SITE_URL` is `www` or unset, because `www` will be this site.
 
 ## Netlify
 
