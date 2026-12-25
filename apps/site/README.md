@@ -54,13 +54,14 @@ In every case, `smoke/run.sh` should pass again without changing the addresses o
 
 ## Netlify
 
-The site has its own Netlify project, separate from the admin's.
+The site has its own Netlify project, `ynotradio-site`, separate from the admin's. It serves `next.ynotradio.net`. Pull requests don't get deploy previews.
 
 - **Package directory:** `apps/site`, which makes Netlify read `apps/site/netlify.toml`. Leave the base directory empty.
 - **Environment:** set the variables above in the Netlify dashboard. Functions can't read variables from `netlify.toml`.
-- **Database:** use a read-only role limited to the tables `src/content/` queries. Never give this project a role that can write or run migrations.
+- **`NODE_ENV=production`** keeps Payload from trying to change the schema. It also makes Yarn skip build tools, so `YARN_FLAGS=--production=false` is set too.
+- **Database:** the `site_ro` role on Neon's production branch. It can only read the tables that `src/content/` queries. Never give this project a role that can write or run migrations.
 
-A new page can need more tables. These cover the current ones:
+A page that queries a new table fails until the role can read it. Run this as the database owner, in production:
 
 ```sql
 GRANT SELECT ON
@@ -69,7 +70,7 @@ GRANT SELECT ON
   modern_rock_madness_tournaments, ondemand, ondemand_rels, pages, people, posts, records, shows,
   songs, top11_contests, top11_contests_entries, top11_contests_nominees, venues, year_end_polls,
   year_end_staff_picks, year_end_staff_picks_albums, year_end_staff_picks_songs
-TO <site role>;
+TO site_ro;
 ```
 
 Leave out `users` and every table of votes or contestants.

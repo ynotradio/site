@@ -35,7 +35,7 @@ The legacy PHP public site remains in production. All editorial content lives in
 ## Remaining Work
 
 1. Move the e2e docker stack and specs off MySQL, then shut down the production MySQL server after a final dump.
-2. Build the public site as a separate Astro app that reads through Payload's Local API, in an Nx monorepo. See [Chapter 21](payload-migration/21-public-site-plan.md). The app is in `apps/site` and isn't deployed yet.
+2. Build the public site as a separate Astro app that reads through Payload's Local API, in an Nx monorepo. See [Chapter 21](payload-migration/21-public-site-plan.md). The app is in `apps/site`, and is live behind a password at `next.ynotradio.net`.
 
 ## Current Admin URLs
 
