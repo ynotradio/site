@@ -5,7 +5,10 @@ import { redirectFor } from './lib/site';
 export const onRequest = defineMiddleware(async ({ request, url }, next) => {
   const respond = async () => {
     const location = redirectFor(url);
-    return location ? new Response(null, { status: 302, headers: { Location: location } }) : next();
+    if (!location) return next();
+    // Pages left on PHP will move, so browsers shouldn't remember those redirects.
+    const status = location.startsWith('/') ? 301 : 302;
+    return new Response(null, { status, headers: { Location: location } });
   };
   if (isSiteLive()) return respond();
 
