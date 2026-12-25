@@ -17,7 +17,9 @@ export const Default: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('Sounds Canadian')).toBeVisible();
     await expect(canvas.getAllByRole('heading')).toHaveLength(2);
-    await expect(canvas.getByTitle("Listen to Joshua X's picks (2)")).toBeVisible();
+    await expect(
+      canvas.getByRole('link', { name: "Listen to Joshua X's picks (2)" }),
+    ).toBeVisible();
   },
 };
 

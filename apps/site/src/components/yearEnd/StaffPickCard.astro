@@ -1,5 +1,7 @@
 ---
 import type { StaffPick } from '../../content/staffPicks';
+import { escapeHtml } from '../../lib/escapeHtml';
+import HtmlWithPlayers from '../shell/HtmlWithPlayers.astro';
 import PickList from './PickList.astro';
 
 interface Props {
@@ -7,6 +9,12 @@ interface Props {
 }
 
 const { name, showName, details, songs, albums, playerUrls } = Astro.props.pick;
+const playersHtml = playerUrls
+  .map((url, i) => {
+    const title = `Listen to ${name}'s picks${i ? ` (${i + 1})` : ''}`;
+    return `<iframe title="${escapeHtml(title)}" height="60" src="${escapeHtml(url)}"></iframe>`;
+  })
+  .join('');
 ---
 
 <table class="year_end_staff_pick">
@@ -25,17 +33,7 @@ const { name, showName, details, songs, albums, playerUrls } = Astro.props.pick;
       <td><PickList kind="Songs" picks={songs} /></td>
       <td>
         <PickList kind="Albums" picks={albums} />
-        {
-          playerUrls.map((url, i) => (
-            <iframe
-              title={`Listen to ${name}'s picks${i ? ` (${i + 1})` : ''}`}
-              src={url}
-              height="60"
-              loading="lazy"
-              allow="autoplay; encrypted-media; fullscreen"
-            />
-          ))
-        }
+        <HtmlWithPlayers html={playersHtml} />
       </td>
     </tr>
   </tbody>
@@ -56,10 +54,5 @@ const { name, showName, details, songs, albums, playerUrls } = Astro.props.pick;
 
   .details {
     float: right;
-  }
-
-  iframe {
-    border: 0;
-    width: 100%;
   }
 </style>
