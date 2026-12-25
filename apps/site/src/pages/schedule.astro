@@ -6,7 +6,7 @@ import Site from '../layouts/Site.astro';
 const days = await getUpcomingSchedule();
 ---
 
-<Site title="Schedule">
+<Site title="Schedule" description="What's on Y-Not Radio this week, and who's hosting.">
   <h1>Schedule</h1>
   <ScheduleTable days={days} />
   <div class="footnote">**All times listed are in Eastern Standard Time (EST)</div>

@@ -10,9 +10,19 @@ const ids = id ? [Number(id)].filter(Number.isSafeInteger) : latestIds(pastRevie
 const reviews = ids.length ? await getCdReviews(ids) : [];
 
 if (id && !reviews.length) Astro.response.status = 404;
+
+const [review] = reviews;
+const album = id && review ? `${review.album.artist} – ${review.album.title}` : '';
 ---
 
-<Site title="CD of The Week">
+<Site
+  title={album ? `${album} | CD of The Week` : 'CD of The Week'}
+  description={album
+    ? `Y-Not Radio's review of ${review.album.title} by ${review.album.artist}.`
+    : "A new album review every week from Y-Not Radio's staff."}
+  image={review?.album.coverUrl}
+  canonicalPath={album ? `/cdoftheweek?id=${ids[0]}` : undefined}
+>
   <h1>CD of The Week</h1>
   {!id && pastReviews[0] && `Week of ${formatWeek(pastReviews[0].date)}`}
   {

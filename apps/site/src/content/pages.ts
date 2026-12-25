@@ -3,6 +3,7 @@ import { payloadClient } from './client';
 import { richTextToHtml, type RichText } from './richText';
 
 export type Page = {
+  slug: string;
   title: string;
   bannerUrl: string;
   centerTitle: boolean;
@@ -30,6 +31,7 @@ export const slugify = (permalink: string): string =>
 
 /** HTML pages are printed exactly as written, as on PHP, so only trusted editors may write them. */
 export const toPage = (doc: PageDoc): Page => ({
+  slug: doc.slug ?? '',
   title: doc.title,
   bannerUrl: cloudinaryUrl(doc.headerImage),
   centerTitle: Boolean(doc.centerTitle),

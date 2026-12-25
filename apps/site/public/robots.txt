@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /partials/
+
+Sitemap: https://www.ynotradio.net/sitemap.xml

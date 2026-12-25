@@ -6,7 +6,7 @@ import Site from '../layouts/Site.astro';
 const weeks = await getNewMusic();
 ---
 
-<Site title="New Music">
+<Site title="New Music" description="Songs new to Y-Not Radio, week by week.">
   <h1>New Music</h1>
   {weeks.map((week) => <NewMusicWeek week={week} />)}
 </Site>

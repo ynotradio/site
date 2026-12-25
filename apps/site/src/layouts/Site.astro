@@ -1,12 +1,12 @@
 ---
 import '../styles';
+import PageMetadata from '../components/shell/PageMetadata.astro';
 import SiteFooter from '../components/shell/SiteFooter.astro';
 import SiteHeader from '../components/shell/SiteHeader.astro';
 import SiteSidebar from '../components/shell/SiteSidebar.astro';
 import { getCurrentAds } from '../content/ads';
 import { getOnAir } from '../content/onAir';
 import { getNowPlaying } from '../lib/nowPlaying';
-import { LEGACY_SITE_URL } from '../lib/site';
 
 interface Props {
   /** The home page has none. */
@@ -14,9 +14,21 @@ interface Props {
   sidebar?: boolean;
   /** Indents the main column. */
   indent?: boolean;
+  description?: string;
+  /** Shown when someone shares the page. */
+  image?: string;
+  /** Set this when the query string picks the content, or the page has more than one address. */
+  canonicalPath?: string;
 }
 
-const { title, sidebar = true, indent = true } = Astro.props;
+const {
+  title,
+  sidebar = true,
+  indent = true,
+  description,
+  image,
+  canonicalPath = Astro.url.pathname,
+} = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '');
 
 // The header and sidebar are extras: a failed query there shouldn't take the page down.
@@ -38,12 +50,13 @@ const [onAir, ads, nowPlaying] = await Promise.all([
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Y-Not Radio | Philadelphia's Real Alternative" />
-    <meta property="og:site_name" content="Y-Not Radio" />
-    <meta property="og:title" content={title ?? 'Y-Not Radio'} />
-    <meta property="og:image" content={`${LEGACY_SITE_URL}/imgs/ynot-fb.jpg`} />
-    <link rel="icon" href={`${LEGACY_SITE_URL}/imgs/favicon.ico`} />
-    <title>{title ? `${title} | Y-Not Radio` : 'Y-Not Radio'}</title>
+    <link rel="icon" href="/favicon.ico" />
+    <PageMetadata
+      title={title ? `${title} | Y-Not Radio` : 'Y-Not Radio'}
+      description={description}
+      image={image}
+      canonicalPath={(Astro.response.status ?? 200) < 400 ? canonicalPath : undefined}
+    />
   </head>
   <body>
     <div id="container">

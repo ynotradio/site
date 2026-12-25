@@ -17,7 +17,9 @@ describe('slugify', () => {
 describe('toPage', () => {
   it('prints HTML pages exactly as written', () => {
     const contentHtml = '<center><iframe src="https://forms.example"></iframe></center>';
-    expect(toPage({ title: 'Contests', contentType: 'html', contentHtml })).toEqual({
+    const doc = { slug: 'contests', title: 'Contests', contentType: 'html', contentHtml } as const;
+    expect(toPage(doc)).toEqual({
+      slug: 'contests',
       title: 'Contests',
       bannerUrl: '',
       centerTitle: false,
