@@ -3,3 +3,12 @@ table {
   font-size: medium;
   line-height: normal;
 }
+
+/* Quirks mode also drops the default margins at the edges of a table cell. */
+:where(td, th) > :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl):first-child {
+  margin-top: 0;
+}
+
+:where(td, th) > :where(p):last-child {
+  margin-bottom: 0;
+}

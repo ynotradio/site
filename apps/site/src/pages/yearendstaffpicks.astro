@@ -1,0 +1,17 @@
+---
+import StaffPickCard from '../components/yearEnd/StaffPickCard.astro';
+import YearEndBanner from '../components/yearEnd/YearEndBanner.astro';
+import { getStaffPicks } from '../content/staffPicks';
+import Site from '../layouts/Site.astro';
+import { siteHref } from '../lib/site';
+
+const staffPicks = await getStaffPicks();
+---
+
+<Site title="Year End Staff Picks" sidebar={false}>
+  {staffPicks?.banner && <YearEndBanner {...staffPicks.banner} />}
+  <h1>{staffPicks?.year} Y-Not Staff Favorites</h1>
+  <p><a href={siteHref('yearendpoll.php')}>Go back to the Year End Poll</a></p>
+  {!staffPicks && <p>Staff picks are coming soon.</p>}
+  {staffPicks?.picks.map((pick) => <StaffPickCard pick={pick} />)}
+</Site>
