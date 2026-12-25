@@ -35,7 +35,7 @@ const album = id && review ? `${review.album.artist} – ${review.album.title}` 
   }
   {id && !reviews.length && <p>That review doesn't exist. Try one of these instead.</p>}
   <div slot="full-width" class="row">
-    <section class="twelve columns content">
+    <section class="twelve columns content" aria-label="Other reviews">
       <h2>See other reviews:</h2>
       <PastReviews reviews={pastReviews} />
     </section>

@@ -10,6 +10,7 @@ if (!poll) return Astro.redirect('/pages?page=top225of2025');
 ---
 
 <Site title="Year End Poll" sidebar={false} indent={false}>
-  {poll.banner ? <YearEndBanner {...poll.banner} /> : <h1>{poll.name}</h1>}
+  <h1 class:list={[{ 'visually-hidden': poll.banner }]}>{poll.name}</h1>
+  {poll.banner && <YearEndBanner {...poll.banner} />}
   <YearEndPollStatus poll={poll} />
 </Site>

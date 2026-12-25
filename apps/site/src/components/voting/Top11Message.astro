@@ -1,5 +1,5 @@
 ---
-import { LEGACY_SITE_URL } from '../../lib/site';
+import knob from '@repo/src/imgs/knob_11.jpg?url';
 import HtmlWithPlayers from '../shell/HtmlWithPlayers.astro';
 
 interface Props {
@@ -8,6 +8,6 @@ interface Props {
 ---
 
 <div class="top11-message full_height">
-  <img src={`${LEGACY_SITE_URL}/imgs/knob_11.jpg`} alt="Top 11" />
+  <img src={knob} alt="Top 11" />
   <HtmlWithPlayers html={Astro.props.html} />
 </div>

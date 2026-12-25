@@ -18,7 +18,11 @@ const altText = headline.replace(/<[^>]*>/g, '');
 ---
 
 <div class="feature-box" style={`order:${order}`}>
-  <h3 class:list={[{ 'long-headline': headline.length > 35 }]} set:html={headlineHtml} />
+  <h3
+    aria-level="2"
+    class:list={[{ 'long-headline': headline.length > 35 }]}
+    set:html={headlineHtml}
+  />
   {
     imageUrl && linkUrl && (
       <a
@@ -31,5 +35,11 @@ const altText = headline.replace(/<[^>]*>/g, '');
     )
   }
   {imageUrl && !linkUrl && <img src={imageUrl} alt="" />}
-  <div class="clearfix" set:html={bodyHtml} />
+  <div class="clearfix body" set:html={bodyHtml} />
 </div>
+
+<style>
+  .body :global(a) {
+    text-decoration: underline;
+  }
+</style>

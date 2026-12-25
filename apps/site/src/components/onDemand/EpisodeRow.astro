@@ -1,6 +1,6 @@
 ---
+import placeholder from '@repo/src/imgs/ondemand-placeholder.png?url';
 import type { Episode } from '../../content/onDemand';
-import { LEGACY_SITE_URL } from '../../lib/site';
 
 interface Props {
   episode: Episode;
@@ -10,7 +10,7 @@ const { headline, date, imageUrl, noteHtml, songs, playerUrl } = Astro.props.epi
 ---
 
 <tr>
-  <td><img src={imageUrl || `${LEGACY_SITE_URL}/imgs/ondemand-placeholder.png`} alt="" /></td>
+  <td><img src={imageUrl || placeholder} alt="" /></td>
   <td>
     <div class="t"><strong>{headline}</strong></div>
     <div set:html={noteHtml} />
