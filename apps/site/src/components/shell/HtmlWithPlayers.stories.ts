@@ -36,7 +36,7 @@ export const Playing: Story = {
     const canvas = within(canvasElement);
     const link = canvas.getByRole('link');
     // Keeps the test on this page, even if it clicks before the script loads.
-    link.setAttribute('href', '#');
+    link.addEventListener('click', (event) => event.preventDefault());
     link.dataset.player = 'about:blank';
     await clickUntil(link, async () => {
       await expect(canvas.getByTitle('Demo')).toHaveFocus();
