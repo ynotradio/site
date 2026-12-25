@@ -3,10 +3,11 @@ import CdReview from '../components/cdOfTheWeek/CdReview.astro';
 import PastReviews from '../components/cdOfTheWeek/PastReviews.astro';
 import { formatWeek, getCdReviews, getPastReviews, latestIds } from '../content/cdOfTheWeek';
 import Site from '../layouts/Site.astro';
+import { wholeNumber } from '../lib/wholeNumber';
 
 const id = Astro.url.searchParams.get('id');
 const pastReviews = await getPastReviews();
-const ids = id ? [Number(id)].filter(Number.isSafeInteger) : latestIds(pastReviews);
+const ids = id ? [wholeNumber(id)].filter(Boolean) : latestIds(pastReviews);
 const reviews = ids.length ? await getCdReviews(ids) : [];
 
 if (id && !reviews.length) Astro.response.status = 404;

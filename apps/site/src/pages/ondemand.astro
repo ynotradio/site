@@ -5,19 +5,17 @@ import Pagination from '../components/onDemand/Pagination.astro';
 import SortLinks from '../components/onDemand/SortLinks.astro';
 import { getEpisode, getEpisodeList, getEpisodes } from '../content/onDemand';
 import Site from '../layouts/Site.astro';
+import { wholeNumber } from '../lib/wholeNumber';
 
 const { searchParams, pathname } = Astro.url;
-const wholeNumber = (name: string) => {
-  const value = searchParams.get(name) ?? '';
-  return /^\d{1,9}$/.test(value) ? Number(value) : 0;
-};
+const id = wholeNumber(searchParams.get('id'));
 
 const single = Boolean(searchParams.get('id'));
 const asList = !single && searchParams.get('sort') === 'text';
 const sort = searchParams.get('sort') === 'artist' ? 'artist' : 'date';
-const page = wholeNumber('page') || 1;
+const page = wholeNumber(searchParams.get('page')) || 1;
 
-const episode = single ? await getEpisode(wholeNumber('id')) : null;
+const episode = single ? await getEpisode(id) : null;
 const list = asList ? await getEpisodeList() : [];
 const { episodes, lastPage } =
   single || asList ? { episodes: [], lastPage: 0 } : await getEpisodes(sort, page);
@@ -29,7 +27,7 @@ if (single && !episode) Astro.response.status = 404;
   title={episode ? `${episode.headline} | On Demand` : 'On Demand'}
   description="Sessions, interviews and shows from Y-Not Radio to hear any time."
   image={episode?.imageUrl}
-  canonicalPath={episode ? `${pathname}?id=${wholeNumber('id')}` : undefined}
+  canonicalPath={episode ? `${pathname}?id=${id}` : undefined}
 >
   <h1>On Demand</h1>
   {

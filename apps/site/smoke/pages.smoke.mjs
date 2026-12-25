@@ -66,6 +66,9 @@ test('the sitemap lists published pages only', async () => {
 
 test('unknown addresses are a 404, and PHP addresses redirect', async () => {
   assert.equal((await get('/nope')).status, 404);
+  // Postgres rejects both values: the largest id is 2147483647, and text can't contain %00.
+  assert.equal((await get('/cdoftheweek?id=2147483648')).status, 404);
+  assert.equal((await get('/pages?page=%00')).status, 404);
   const { status, headers } = await get('/Concerts.php');
   assert.equal(status, 301);
   assert.equal(headers.get('location'), '/concerts');

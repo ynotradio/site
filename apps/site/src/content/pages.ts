@@ -40,7 +40,8 @@ export const toPage = (doc: PageDoc): Page => ({
 
 /** Mirrors PostgresCustomText::findByPermalink(). An exact match wins over a slugified one. */
 export const getPage = async (permalink: string): Promise<Page | null> => {
-  if (!permalink) return null;
+  // Postgres reports an error for text that contains \0.
+  if (!permalink || permalink.includes('\0')) return null;
   const payload = await payloadClient();
   const { docs } = await payload.find({
     collection: 'pages',
