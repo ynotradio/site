@@ -1,0 +1,57 @@
+---
+import '@repo/src/style/madness.css';
+import type { Match } from '../../content/madness';
+import BracketMatch from './BracketMatch.astro';
+
+interface Props {
+  matches: Match[];
+  /** The match being played, which can have a sponsor. */
+  current?: Match | null;
+}
+
+const { matches, current } = Astro.props;
+const inRegion = (region: number) => matches.filter((match) => match.region === region);
+---
+
+<div class="mrm-bracket">
+  {
+    [1, 2, 3, 4].map((region) => (
+      <div
+        class:list={[
+          'mrm-bracket__region',
+          `mrm-bracket__region--${region}`,
+          `mrm-bracket__region--${region <= 2 ? 'left' : 'right'}`,
+        ]}
+      >
+        {[1, 2, 3, 4].map((round) => (
+          <div class={`round${round}`}>
+            {inRegion(region)
+              .filter((match) => match.round === round)
+              .map((match) => (
+                <BracketMatch match={match} />
+              ))}
+          </div>
+        ))}
+      </div>
+    ))
+  }
+  <div class="mrm-bracket__championship">
+    {inRegion(5).map((match) => <BracketMatch match={match} />)}
+  </div>
+  {
+    current?.sponsor &&
+      ['top', 'bottom'].map((position) => (
+        <div class={`sponsor mrm-bracket__sponsor--${position}`}>
+          Match sponsored by
+          <br />
+          {current.sponsor}
+          {current.sponsorMessage && (
+            <>
+              <br />
+              {current.sponsorMessage}
+            </>
+          )}
+        </div>
+      ))
+  }
+</div>

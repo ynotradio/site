@@ -1,0 +1,50 @@
+---
+import '@repo/src/style/madness.css';
+import type { Band, Madness } from '../../content/madness';
+
+type Props = Pick<Madness, 'year' | 'champion' | 'waitingForChampion' | 'next'>;
+
+const { year, champion, waitingForChampion, next } = Astro.props;
+---
+
+{
+  champion && (
+    <div class="center">
+      <h2>
+        Congratulations to your {year} <br />
+        Y-Not Modern Rock Madness Champions
+      </h2>
+      <h1>{champion.name}!</h1>
+      {champion.imageUrl && <img src={champion.imageUrl} alt="" height="200" />}
+    </div>
+  )
+}
+{
+  waitingForChampion && (
+    <div class="top-spacer_20 center">
+      <strong>Hang in there, we are still counting up all of the votes...</strong>
+    </div>
+  )
+}
+{
+  !champion && !waitingForChampion && next && (
+    <div class="mrm-next-match">
+      <span>Next Match: </span>
+      {next.match.bands.map((band: Band, i) => (
+        <>
+          {i > 0 && ' vs '}
+          {band.seed && <span class="seed_size">({band.seed})</span>} {band.name}
+        </>
+      ))}
+      {` | ${next.when}`}
+    </div>
+  )
+}
+
+<style>
+  img {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+  }
+</style>

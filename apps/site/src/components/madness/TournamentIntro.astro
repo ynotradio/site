@@ -1,0 +1,57 @@
+---
+import '@repo/src/style/madness.css';
+import type { Madness } from '../../content/madness';
+
+type Props = Pick<Madness, 'year' | 'bannerUrl' | 'bracketPdfUrl'>;
+
+const { year, bannerUrl, bracketPdfUrl } = Astro.props;
+const tweet = new URLSearchParams({
+  text: "Tune in now to @YNotRadio's Modern Rock Madness - 64 bands go head to head! #modernrockmadness",
+  via: 'YNotRadio',
+  url: 'https://www.ynotradio.net/madness',
+});
+---
+
+{
+  bannerUrl && (
+    <a href="/madness">
+      <img src={bannerUrl} alt={`Modern Rock Madness ${year}`} width="930" />
+    </a>
+  )
+}
+<div class="mrm-text">
+  <p>
+    {
+      bracketPdfUrl ? (
+        <>
+          Download your Modern Rock Madness {year} brackets <a href={bracketPdfUrl}>here</a> and
+          listen
+        </>
+      ) : (
+        'Listen'
+      )
+    } all throughout the tournament as Y-Not bands go head to head! Help your favorites advance to
+    the next round by voting here, or if you're listening on the go, you can text your votes in to
+    707-800-YNOT.
+  </p>
+  <div class="social">
+    <a href={`https://twitter.com/share?${tweet}`} target="_blank">Tweet</a>
+  </div>
+</div>
+
+<style>
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  .mrm-text a {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 767px) {
+    .mrm-text {
+      padding: 0;
+    }
+  }
+</style>

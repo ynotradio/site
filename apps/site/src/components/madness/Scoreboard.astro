@@ -1,0 +1,63 @@
+---
+import '@repo/src/style/madness.css';
+
+interface Props {
+  /** Null before anyone votes. */
+  score: [number, number] | null;
+}
+
+const [first, second] = Astro.props.score ?? [50, 50];
+---
+
+<div class="mrm-scoring" data-live="mrm-scoreboard">
+  <div class="scoreboard" role="img" aria-label={`Score: ${first}% vs ${second}%`}>
+    <span class="score first">{first}%</span>
+    <span class="bar first" style={`flex-basis: ${first}%`}></span>
+    <span class="bar second" style={`flex-basis: ${second}%`}></span>
+    <span class="score second">{second}%</span>
+  </div>
+</div>
+
+<style>
+  .mrm-scoring {
+    font-family: sans-serif;
+    max-width: 100%;
+  }
+
+  .scoreboard {
+    border: 1px solid black;
+    border-radius: 4px;
+    box-sizing: border-box;
+    display: flex;
+    height: 28px;
+    overflow: hidden;
+  }
+
+  .score {
+    align-items: center;
+    display: flex;
+    font-weight: bold;
+    justify-content: center;
+    min-width: 40px;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+
+  .score.first {
+    background-color: #ffa500;
+    color: black;
+  }
+
+  .score.second {
+    background-color: #1047a9;
+    color: white;
+  }
+
+  .bar.first {
+    background-image: linear-gradient(to right, #ffa500, black);
+  }
+
+  .bar.second {
+    background-image: linear-gradient(to left, #1047a9, black);
+  }
+</style>

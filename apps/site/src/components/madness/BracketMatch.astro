@@ -1,0 +1,49 @@
+---
+import '@repo/src/style/madness.css';
+import type { Match } from '../../content/madness';
+
+interface Props {
+  match: Match;
+}
+
+const { match } = Astro.props;
+const live = match.status === 'running';
+
+const SEMI_LEFT = 61;
+const SEMI_RIGHT = 62;
+const FINAL = 63;
+const side = match.region <= 2 || match.number === SEMI_RIGHT ? 'left' : 'right';
+const result = (i: number) => {
+  if (!match.winner) return '';
+  return match.winner === i + 1 ? 'mrm_winner' : 'mrm_loser';
+};
+---
+
+<div
+  class:list={[
+    'match',
+    match.number !== FINAL && side,
+    {
+      live_match: live,
+      'mrm-bracket__match--semi-left': match.number === SEMI_LEFT,
+      'mrm-bracket__match--semi-right': match.number === SEMI_RIGHT,
+      'mrm-bracket__match--final': match.number === FINAL,
+    },
+  ]}
+  data-live={live ? `match-${match.number}` : undefined}
+>
+  {
+    match.bands.map((band, i) => (
+      <div class:list={['band', result(i)]}>
+        <span class="seed">{band.seed}</span> <span class="band_abbr">{band.abbr}</span>{' '}
+        {match.score && <span class="percentage">{match.score[i]}%</span>}
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .mrm-bracket__match--final .band {
+    margin-left: 10px;
+  }
+</style>
