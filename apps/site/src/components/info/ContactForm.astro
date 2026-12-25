@@ -1,0 +1,101 @@
+---
+import { LEGACY_SITE_URL } from '../../lib/site';
+
+interface Props {
+  /** Sent along with website issues, to help find the cause. */
+  browser?: string;
+  referrer?: string;
+}
+
+const { browser, referrer } = Astro.props;
+const departments = [
+  'Programming',
+  'Local Music Submissions',
+  'Advertising/Sponsorships',
+  'Website Issues',
+];
+---
+
+{/* The PHP site sends the email. */}
+<form
+  method="post"
+  action={`${LEGACY_SITE_URL}/contact.php`}
+  class="form-default inline input-seperation"
+  id="contact_us"
+>
+  <fieldset>
+    <div class="control-group">
+      <label class="required" for="visitor">Your Name</label>
+      <div class="controls">
+        <input
+          type="text"
+          name="visitor"
+          id="visitor"
+          class="input-l"
+          autocomplete="name"
+          required
+        />
+      </div>
+      <label class="required" for="visitormail">Your Email</label>
+      <div class="controls">
+        {/* The shared styles only cover type="text". */}
+        <input
+          type="text"
+          inputmode="email"
+          pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+          title="An email address, like name@example.com"
+          name="visitormail"
+          id="visitormail"
+          class="input-l"
+          autocomplete="email"
+          required
+        />
+      </div>
+      <label class="required" for="attention">Attention</label>
+      <div class="controls">
+        <select name="attention" id="attention" required>
+          <option value="">Select a contact. . .</option>
+          {departments.map((name, i) => <option value={i + 1}>{name}</option>)}
+        </select>
+      </div>
+      <label class="multiline required" for="notes">Message</label>
+      <div class="controls">
+        <textarea name="notes" id="notes" rows="4" class="input-l" required></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <input type="hidden" name="httpref" value={referrer} />
+      <input type="hidden" name="httpagent" value={browser} />
+      <input type="hidden" name="action" value="send_mail" />
+      <button class="btn-info" type="submit">Send Message</button>
+    </div>
+  </fieldset>
+</form>
+
+<style>
+  textarea {
+    display: block;
+  }
+
+  @media (max-width: 767px) {
+    #contact_us label {
+      text-align: left;
+    }
+
+    #contact_us {
+      box-sizing: border-box;
+      width: 100%;
+    }
+
+    #contact_us .controls {
+      clear: left;
+      margin-left: 0;
+    }
+
+    .input-l {
+      box-sizing: border-box;
+      height: auto;
+      width: 100%;
+    }
+  }
+</style>

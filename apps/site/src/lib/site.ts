@@ -9,6 +9,7 @@ export const PORTED_ROUTES = new Set([
   '/aboutus',
   '/cdoftheweek',
   '/concerts',
+  '/contact',
   '/contests',
   '/deejays',
   '/donate',

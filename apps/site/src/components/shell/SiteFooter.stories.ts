@@ -14,9 +14,6 @@ export const Default: StoryObj<typeof SiteFooter> = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText(/Copyright 2027 Y-Not Radio/)).toBeInTheDocument();
-    await expect(canvas.getByRole('link', { name: 'Contact' })).toHaveAttribute(
-      'href',
-      'https://www.ynotradio.net/contact.php',
-    );
+    await expect(canvas.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
   },
 };
