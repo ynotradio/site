@@ -1,0 +1,35 @@
+---
+import type { FrontPageStory } from '../../content/stories';
+import { inlineHtml } from '../../lib/inlineHtml';
+
+interface Props {
+  story: FrontPageStory;
+  /** Position on the page, for phones, where both columns become one. */
+  order: number;
+}
+
+const { story, order } = Astro.props;
+const { headline, imageUrl, linkUrl, bodyHtml } = story;
+
+// "Top 11 @ 11: Vote now" breaks after the label.
+const headlineHtml = inlineHtml(headline).replace(/:\s+/g, ':<br>');
+const newTab = !/\/top11(\.php)?$/.test(linkUrl);
+const altText = headline.replace(/<[^>]*>/g, '');
+---
+
+<div class="feature-box" style={`order:${order}`}>
+  <h3 class:list={[{ 'long-headline': headline.length > 35 }]} set:html={headlineHtml} />
+  {
+    imageUrl && linkUrl && (
+      <a
+        href={linkUrl}
+        target={newTab ? '_blank' : undefined}
+        rel={newTab ? 'noopener noreferrer' : undefined}
+      >
+        <img src={imageUrl} alt={altText} />
+      </a>
+    )
+  }
+  {imageUrl && !linkUrl && <img src={imageUrl} alt="" />}
+  <div class="clearfix" set:html={bodyHtml} />
+</div>

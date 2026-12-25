@@ -5,6 +5,7 @@ export const LEGACY_SITE_URL = (process.env.LEGACY_SITE_URL ?? 'https://www.ynot
 
 /** Routes this app serves. Everything else links to the PHP site until it is ported. */
 export const PORTED_ROUTES = new Set([
+  '/',
   '/aboutus',
   '/cdoftheweek',
   '/concerts',
@@ -31,7 +32,8 @@ const SHORTCUTS = new Map([
   ['/y100', '/pages?page=y100-20-years-gone'],
 ]);
 
-const toRoute = (phpFile: string) => `/${phpFile.replace(/\.php$/, '')}`;
+const toRoute = (phpFile: string) =>
+  phpFile === 'index.php' ? '/' : `/${phpFile.replace(/\.php$/, '')}`;
 
 /** `concerts.php` → `/concerts` here if ported, else the PHP URL. */
 export const siteHref = (phpFile: string): string => {
@@ -46,6 +48,15 @@ export const redirectFor = ({ pathname, search }: Pick<URL, 'pathname' | 'search
   if (/^\/[\w-]+\.php$/.test(pathname)) return siteHref(pathname.slice(1)) + search;
   if (/^\/(images|imgs)\//.test(pathname)) return LEGACY_SITE_URL + pathname;
   return null;
+};
+
+/** An address an editor typed, such as `donate.php`. Empty if it isn't a web address. */
+export const contentUrl = (value: string | null | undefined): string => {
+  if (!value || !URL.canParse(value, LEGACY_SITE_URL)) return '';
+  if (/^https?:\/\//i.test(value)) return value;
+  const url = new URL(value, LEGACY_SITE_URL);
+  if (url.origin !== new URL(LEGACY_SITE_URL).origin) return '';
+  return redirectFor(url) ?? url.pathname + url.search + url.hash;
 };
 
 export const NAV = [

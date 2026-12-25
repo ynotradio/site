@@ -1,5 +1,11 @@
 ---
-import { siteHref } from '../lib/site';
+import StoryColumns from '../components/home/StoryColumns.astro';
+import { getStories } from '../content/stories';
+import Site from '../layouts/Site.astro';
 
-return Astro.redirect(siteHref('index.php'));
+const stories = await getStories();
 ---
+
+<Site indent={false}>
+  <StoryColumns stories={stories} />
+</Site>
