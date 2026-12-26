@@ -2,7 +2,7 @@
 
 [← Back to Index](./README.md)
 
-**Status:** Step 4 is next · **Decided:** December 2026
+**Status:** Step 6 is next · **Decided:** December 2026
 
 ## Decision
 
@@ -12,7 +12,7 @@ This follows Payload's [official Astro example](https://github.com/payloadcms/pa
 
 It replaces two earlier directions:
 
-- **Public pages inside the Payload app** (`app/(site)`, #973). This is live at `next.ynotradio.net` as an interim step. Don't add pages to it.
+- **Public pages inside the Payload app** (`app/(site)`, #973). Removed once `apps/site` had the same page.
 - **PHP shell with Astro or 11ty + htmx fragments** (#969). Not going ahead.
 
 The full framework comparison is in [Chapter 14](14-frontend-framework-evaluation.md).
@@ -37,12 +37,10 @@ src/          PHP, until it is retired (Chapter 17)
 
 1. **Spike: done, it works.** `/concerts` ran in Astro 7 on Netlify through the Local API with a read-only database login. 53 of 54 rows matched PHP. See [Spike results](#spike-results).
 2. **Nx and Yarn workspaces: done.** The admin stays at the root, so CI, Docker and Netlify paths don't change. `yarn nx run-many -t lint test` runs every app. Nx Cloud and analytics are off in `nx.json`.
-3. **`apps/site`: done.** It has the page shell and `/concerts`. [`apps/site/README.md`](../../apps/site/README.md) covers how to add a page and compare it with PHP.
-4. **Separate Netlify project.** Move `next.ynotradio.net` to it.
-5. **Remove `app/(site)`** from the admin, and drop `next.ynotradio.net` from the admin project's `PAYLOAD_CSRF`.
+3. **`apps/site`: done.** It has every page visitors read. See [Missing before launch](#missing-before-launch) for what still runs on PHP. [`apps/site/README.md`](../../apps/site/README.md) covers how to add a page and compare it with PHP.
+4. **Separate Netlify project: done.** `ynotradio-site` serves `next.ynotradio.net` behind the preview password. It builds from `tj-nicolaides--remove-interim-site` until that branch is merged, then its production branch must change to `master`.
+5. **Remove `app/(site)` from the admin: done.** Still to do: drop `next.ynotradio.net` from the admin project's `PAYLOAD_CSRF`.
 6. **Move the admin to `apps/admin`.** This touches CI, the Dockerfiles, `bin/` and `netlify.toml`.
-
-Then migrate pages in the order given in [Chapter 14](14-frontend-framework-evaluation.md#recommended-pattern-page-by-page-replacement-behind-a-proxy): read-only pages first, Auth0-backed voting last.
 
 ## Spike results
 
@@ -54,8 +52,6 @@ What `apps/site` needs:
 - **Its own ESLint setup.** The root config only covers files in the root `tsconfig.json`.
 
 The one mismatched row has `<br>` in `ticketInfo`. PHP renders it as a line break, and the query functions from #973 print it as text. `apps/site` renders it as PHP does.
-
-Not tested: building on Netlify (the spike was built locally and uploaded).
 
 ## Rules
 
@@ -69,7 +65,7 @@ Not tested: building on Netlify (the spike was built locally and uploaded).
 
 ## Missing before launch
 
-Every public PHP page has a version in `apps/site`. These parts still depend on PHP or on a decision:
+Every public PHP page has a version in `apps/site`, except `madness_view.php`, and old `.php` addresses redirect. These parts still depend on PHP or on a decision:
 
 | Gap                                                           | Today                                                 | Needs                                                                  |
 | ------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -80,7 +76,7 @@ Every public PHP page has a version in `apps/site`. These parts still depend on 
 | Error reporting                                               | Errors only reach Netlify's function log              | A service that alerts someone                                          |
 | Search listings                                               | `/sitemap.xml` and canonical addresses are ready      | Submit the sitemap in Search Console after `www` moves                 |
 
-Not tested: Netlify building the site, Netlify's cache, and playing On Demand audio from OpenDrive.
+The first visit after a quiet spell takes 6 to 7 seconds while Payload starts, then pages take about 0.3 seconds. Netlify's cache should hide most of that after launch. It is untested, because it stays off while the preview password is on.
 
 ## Moving `www` to Netlify
 

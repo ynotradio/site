@@ -414,7 +414,7 @@ When you need more context:
 | E2E testing            | `e2e/README.md`                                          |
 | Public site plan       | `docs/payload-migration/21-public-site-plan.md`          |
 
-The new public site will be a separate Astro app that reads through Payload's Local API. `app/(site)` is interim: don't add pages to it.
+The new public site is a separate Astro app in `apps/site` that reads through Payload's Local API. See [its README](apps/site/README.md) before adding a page.
 
 ## Common Patterns
 
