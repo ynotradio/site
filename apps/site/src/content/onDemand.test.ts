@@ -58,14 +58,14 @@ describe('queries', () => {
     vi.mocked(payloadClient).mockResolvedValue({ find } as never);
   });
 
-  it('only asks for published episodes', async () => {
+  it('lists every episode, or finds one', async () => {
     await getEpisodes('date', 2);
     await getEpisodeList();
     await getEpisode(7);
     expect(find.mock.calls.map(([args]) => args.where)).toEqual([
-      { _status: { equals: 'published' } },
-      { _status: { equals: 'published' } },
-      { _status: { equals: 'published' }, id: { equals: 7 } },
+      undefined,
+      undefined,
+      { id: { equals: 7 } },
     ]);
   });
 

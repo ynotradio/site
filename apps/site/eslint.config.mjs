@@ -15,8 +15,7 @@ export default tseslint.config(
         {
           paths: ['payload', '@payload-config'].map((name) => ({
             name,
-            message:
-              'The Local API skips access control. Add a query to src/content that filters to published content.',
+            message: 'Add a query to src/content instead.',
           })),
           patterns: [
             {
@@ -24,6 +23,21 @@ export default tseslint.config(
               message: 'Only src/content may query Payload directly.',
             },
           ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/content/**'],
+    ignores: ['src/content/client.ts', 'src/content/client.test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: 'payload', importNames: ['getPayload'] },
+            { name: '@payload-config' },
+          ].map((path) => ({ ...path, message: 'Use payloadClient(), which leaves out drafts.' })),
         },
       ],
     },

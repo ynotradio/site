@@ -64,12 +64,9 @@ describe('queries', () => {
     vi.mocked(payloadClient).mockResolvedValue({ find } as never);
   });
 
-  it('only ever ask for published reviews', async () => {
+  it('list every review, or find some by id', async () => {
     await getPastReviews();
     await getCdReviews([7]);
-    expect(find.mock.calls.map(([args]) => args.where)).toEqual([
-      { _status: { equals: 'published' } },
-      { _status: { equals: 'published' }, id: { in: [7] } },
-    ]);
+    expect(find.mock.calls.map(([args]) => args.where)).toEqual([undefined, { id: { in: [7] } }]);
   });
 });

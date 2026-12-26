@@ -83,12 +83,7 @@ export const getStaffPicks = async (): Promise<StaffPicksYear | null> => {
   });
   const latest = await payload.find({
     collection: 'year-end-staff-picks',
-    where: {
-      and: [
-        { _status: { equals: 'published' } },
-        ...drafts.docs.map(({ year }) => ({ year: { not_equals: year } })),
-      ],
-    },
+    where: { and: drafts.docs.map(({ year }) => ({ year: { not_equals: year } })) },
     sort: '-year',
     limit: 1,
     depth: 0,
@@ -101,7 +96,7 @@ export const getStaffPicks = async (): Promise<StaffPicksYear | null> => {
     getBanner(year),
     payload.find({
       collection: 'year-end-staff-picks',
-      where: { _status: { equals: 'published' }, year: { equals: year } },
+      where: { year: { equals: year } },
       sort: ['_order', 'name'],
       pagination: false,
       depth: 0,

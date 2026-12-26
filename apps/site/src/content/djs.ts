@@ -43,7 +43,7 @@ export const getOnAirDjs = async (): Promise<Dj[]> => {
   const payload = await payloadClient();
   const { docs } = await payload.find({
     collection: 'djs',
-    where: { _status: { equals: 'published' }, onAir: { not_equals: false } },
+    where: { onAir: { not_equals: false } },
     sort: 'sortOrder',
     limit: 64,
     depth: 1,

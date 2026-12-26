@@ -56,4 +56,41 @@ describe('payloadClient', () => {
     expect(log).toHaveBeenCalledWith('Lost a database connection:', 'terminated');
     log.mockRestore();
   });
+
+  describe('find', () => {
+    const find = vi.fn();
+    const collections = {
+      pages: { config: { versions: { drafts: { autosave: false } } } },
+      shows: { config: {} },
+    };
+
+    beforeEach(() => {
+      vi.mocked(getPayload).mockResolvedValue({ db: {}, collections, find } as never);
+    });
+
+    it('hides drafts, whatever else the query asks for', async () => {
+      const payload = await payloadClient();
+      await payload.find({ collection: 'pages', limit: 2 });
+      await payload.find({ collection: 'pages', where: { or: [{ slug: { equals: 'donate' } }] } });
+
+      const published = { _status: { equals: 'published' } };
+      expect(find.mock.calls.map(([query]) => query)).toEqual([
+        { collection: 'pages', limit: 2, where: published },
+        {
+          collection: 'pages',
+          where: { and: [{ or: [{ slug: { equals: 'donate' } }] }, published] },
+        },
+      ]);
+    });
+
+    it('leaves collections without drafts alone', async () => {
+      const query = { collection: 'shows', where: { name: { equals: 'Y-Not' } } } as const;
+      await (await payloadClient()).find(query);
+      expect(find).toHaveBeenLastCalledWith(query);
+    });
+
+    it('is all that queries can do', async () => {
+      expect(Object.keys(await payloadClient())).toEqual(['find']);
+    });
+  });
 });

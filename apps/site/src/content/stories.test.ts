@@ -26,13 +26,12 @@ describe('toStory', () => {
 });
 
 describe('getStories', () => {
-  it('asks for published front page stories running today at the station', async () => {
+  it('asks for front page stories running today at the station', async () => {
     const find = vi.fn().mockResolvedValue({ docs: [] });
     vi.mocked(payloadClient).mockResolvedValue({ find } as never);
     await getStories(new Date('2026-12-25T02:00:00Z'));
     expect(find.mock.calls[0][0]).toMatchObject({
       where: {
-        _status: { equals: 'published' },
         showOnFrontPage: { equals: true },
         startDate: { less_than_equal: '2026-12-24T23:59:59.999Z' },
         endDate: { greater_than_equal: '2026-12-24T00:00:00.000Z' },

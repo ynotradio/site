@@ -46,15 +46,12 @@ describe('toConcert', () => {
 });
 
 describe('getUpcomingConcerts', () => {
-  it('asks for published concerts from the station day onward, in PHP order', async () => {
+  it('asks for concerts from the station day onward, in PHP order', async () => {
     const find = vi.fn().mockResolvedValue({ docs: [] });
     vi.mocked(payloadClient).mockResolvedValue({ find } as never);
     await getUpcomingConcerts(new Date('2027-01-03T02:00:00Z'));
     expect(find.mock.calls[0][0]).toMatchObject({
-      where: {
-        _status: { equals: 'published' },
-        date: { greater_than_equal: '2027-01-02T12:00:00.000Z' },
-      },
+      where: { date: { greater_than_equal: '2027-01-02T12:00:00.000Z' } },
       sort: ['date', 'legacyId', 'id'],
       limit: 500,
     });

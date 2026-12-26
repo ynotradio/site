@@ -25,12 +25,12 @@ describe('toDj', () => {
 });
 
 describe('getOnAirDjs', () => {
-  it('asks for published DJs who are not off air, in the order editors set', async () => {
+  it('asks for DJs who are not off air, in the order editors set', async () => {
     const find = vi.fn().mockResolvedValue({ docs: [] });
     vi.mocked(payloadClient).mockResolvedValue({ find } as never);
     await getOnAirDjs();
     expect(find.mock.calls[0][0]).toMatchObject({
-      where: { _status: { equals: 'published' }, onAir: { not_equals: false } },
+      where: { onAir: { not_equals: false } },
       sort: 'sortOrder',
     });
   });

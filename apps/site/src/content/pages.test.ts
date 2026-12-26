@@ -48,10 +48,9 @@ describe('getPage', () => {
     vi.mocked(payloadClient).mockResolvedValue({ find } as never);
   });
 
-  it('only asks for published pages', async () => {
+  it('looks for old forms of an address too', async () => {
     await expect(getPage('y100:-20-years-gone')).resolves.toBeNull();
     expect(find.mock.calls[0][0].where).toEqual({
-      _status: { equals: 'published' },
       slug: { in: ['y100:-20-years-gone', 'y100-20-years-gone'] },
     });
   });

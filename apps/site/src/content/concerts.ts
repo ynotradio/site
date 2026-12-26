@@ -52,10 +52,7 @@ export const getUpcomingConcerts = async (now = new Date()): Promise<Concert[]> 
   const payload = await payloadClient();
   const { docs } = await payload.find({
     collection: 'concerts',
-    where: {
-      _status: { equals: 'published' },
-      date: { greater_than_equal: stationTodayNoonUTC(now).toISOString() },
-    },
+    where: { date: { greater_than_equal: stationTodayNoonUTC(now).toISOString() } },
     sort: ['date', 'legacyId', 'id'],
     limit: 500,
     depth: 1,

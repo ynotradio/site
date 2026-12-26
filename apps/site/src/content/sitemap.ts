@@ -4,16 +4,12 @@ import { payloadClient } from './client';
 /** Every page worth finding in a search: fixed routes, custom pages and CD reviews. */
 export const getSitemapPaths = async (): Promise<string[]> => {
   const payload = await payloadClient();
-  const published = {
-    where: { _status: { equals: 'published' } },
-    pagination: false,
-    depth: 0,
-  } as const;
+  const all = { pagination: false, depth: 0 } as const;
   const [pages, reviews] = await Promise.all([
-    payload.find({ collection: 'pages', ...published, select: { slug: true }, sort: 'slug' }),
+    payload.find({ collection: 'pages', ...all, select: { slug: true }, sort: 'slug' }),
     payload.find({
       collection: 'cdoftheweek',
-      ...published,
+      ...all,
       select: { date: true },
       sort: ['-date', '-id'],
     }),
