@@ -23,8 +23,6 @@ type EpisodeDoc = {
   audioUrl?: string | null;
 };
 
-const published = { _status: { equals: 'published' } } as const;
-
 const options = {
   collection: 'ondemand',
   depth: 1,
@@ -73,7 +71,6 @@ export const getEpisodes = async (
   const payload = await payloadClient();
   const { docs, totalPages } = await payload.find({
     ...options,
-    where: published,
     sort: sort === 'date' ? ['-date', '-id'] : ['headline', '-id'],
     limit: PER_PAGE,
     page,
@@ -86,7 +83,6 @@ export const getEpisodeList = async (): Promise<EpisodeLink[]> => {
   const payload = await payloadClient();
   const { docs } = await payload.find({
     collection: 'ondemand',
-    where: published,
     sort: ['headline', '-date'],
     pagination: false,
     depth: 0,
@@ -99,7 +95,7 @@ export const getEpisode = async (id: number): Promise<Episode | null> => {
   const payload = await payloadClient();
   const { docs } = await payload.find({
     ...options,
-    where: { ...published, id: { equals: id } },
+    where: { id: { equals: id } },
     limit: 1,
   });
   const [doc] = docs as unknown as EpisodeDoc[];

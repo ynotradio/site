@@ -44,12 +44,10 @@ describe('getStaffPicks', () => {
       .mockResolvedValueOnce({ docs: [{ year: 2026 }] })
       .mockResolvedValue({ docs: [] });
     await expect(getStaffPicks()).resolves.toEqual({ year: 2026, banner: null, picks: [] });
-    expect(find.mock.calls[1][0].where).toEqual({
-      and: [{ _status: { equals: 'published' } }, { year: { not_equals: 2027 } }],
-    });
+    expect(find.mock.calls[1][0].where).toEqual({ and: [{ year: { not_equals: 2027 } }] });
   });
 
-  it('only asks for published picks and polls that have opened', async () => {
+  it('only asks for that year, and polls that have opened', async () => {
     find
       .mockResolvedValueOnce({ docs: [] })
       .mockResolvedValueOnce({ docs: [{ year: 2026 }] })
@@ -58,7 +56,7 @@ describe('getStaffPicks', () => {
     const queries = find.mock.calls.slice(2).map(([args]) => [args.collection, args.where]);
     expect(Object.fromEntries(queries)).toEqual({
       'year-end-polls': { year: { equals: 2026 }, status: { not_equals: 'draft' } },
-      'year-end-staff-picks': { _status: { equals: 'published' }, year: { equals: 2026 } },
+      'year-end-staff-picks': { year: { equals: 2026 } },
     });
   });
 

@@ -13,7 +13,7 @@ src/lib/          Helpers with no Payload or Astro dependency
 - **Components take props and don't fetch**, so every one renders in Storybook without a database.
 - **Stories are the component tests.** Put assertions in a story's `play` function. `test:storybook` runs them in Chromium with accessibility checks, and CI blocks on failures.
 - **`smoke/run.sh` requests every page** of the built site from a seeded local database. CI runs it. A new route fails it until you add the route to `smoke/pages.smoke.mjs`.
-- **Queries must filter to published content.** Payload's Local API skips access control by default. ESLint rejects `payload` imports outside `src/content/`.
+- **Queries go through `payloadClient()`**, which can only find content and leaves out drafts. Collections with their own `status` field (polls, Top 11, Madness) still need a filter. ESLint rejects other ways to reach Payload.
 - **CSS comes from `src/style/`** at the repo root, shared with the PHP site.
 
 ## Porting a page

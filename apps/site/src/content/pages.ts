@@ -45,10 +45,7 @@ export const getPage = async (permalink: string): Promise<Page | null> => {
   const payload = await payloadClient();
   const { docs } = await payload.find({
     collection: 'pages',
-    where: {
-      _status: { equals: 'published' },
-      slug: { in: [permalink, slugify(permalink)] },
-    },
+    where: { slug: { in: [permalink, slugify(permalink)] } },
     limit: 2,
     depth: 1,
     select: {

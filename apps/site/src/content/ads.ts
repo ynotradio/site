@@ -25,7 +25,6 @@ export const getCurrentAds = async (now = new Date()): Promise<Ad[]> => {
   const { docs } = await payload.find({
     collection: 'ads',
     where: {
-      _status: { equals: 'published' },
       startDate: { less_than_equal: iso },
       endDate: { greater_than_equal: iso },
     },

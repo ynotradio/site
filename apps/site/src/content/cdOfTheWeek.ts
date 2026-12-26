@@ -84,7 +84,6 @@ export const getPastReviews = async (): Promise<PastReview[]> => {
   const payload = await payloadClient();
   const { docs } = await payload.find({
     collection: 'cdoftheweek',
-    where: { _status: { equals: 'published' } },
     sort: ['-date', '-id'],
     limit: 64,
     depth: 2,
@@ -99,7 +98,7 @@ export const getCdReviews = async (ids: number[]): Promise<CdReview[]> => {
   const payload = await payloadClient();
   const { docs } = await payload.find({
     collection: 'cdoftheweek',
-    where: { _status: { equals: 'published' }, id: { in: ids } },
+    where: { id: { in: ids } },
     sort: ['-date', '-id'],
     limit: ids.length,
     depth: 2,

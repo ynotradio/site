@@ -39,7 +39,6 @@ export const getStories = async (now = new Date()): Promise<FrontPageStory[]> =>
   const { docs } = await payload.find({
     collection: 'posts',
     where: {
-      _status: { equals: 'published' },
       showOnFrontPage: { equals: true },
       startDate: { less_than_equal: `${today}T23:59:59.999Z` },
       endDate: { greater_than_equal: `${today}T00:00:00.000Z` },

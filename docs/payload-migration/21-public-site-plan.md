@@ -59,7 +59,7 @@ Not tested: building on Netlify (the spike was built locally and uploaded).
 
 ## Rules
 
-- **Pages call shared query functions, never `payload.find()` directly.** The Local API skips access control by default, so those functions must filter to published content. ESLint enforces this in `apps/site`.
+- **Pages call shared query functions, never `payload.find()` directly.** The Local API skips access control by default, so those functions use `payloadClient()`, which leaves out drafts. ESLint enforces this in `apps/site`.
 - **Only the admin project runs migrations.**
 - **The site uses a read-only Neon role** and its own `PAYLOAD_SECRET`. Pages that write, such as voting, need a separate decision.
 - **Both apps use the same Payload version.**
