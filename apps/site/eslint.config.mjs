@@ -42,4 +42,38 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    files: ['src/components/**'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/content/*'],
+              allowTypeImports: true,
+              message: 'Components only take props. Fetch in src/pages or src/layouts.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/content/**', 'src/lib/**', 'src/scripts/**'],
+    ignores: ['src/lib/story.ts'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['astro', 'astro/*', 'astro:*', '@astrojs/*', '@netlify/*', '**/*.astro'],
+              message: 'Keep this folder free of Astro and Netlify, so either can be replaced.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

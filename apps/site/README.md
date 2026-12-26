@@ -8,9 +8,10 @@ src/content/      Payload queries. The only place that may import `payload`
 src/layouts/      Page shell
 src/pages/        Routes. They fetch content and pass it to components as props
 src/lib/          Helpers with no Payload or Astro dependency
+src/scripts/      Browser code, also without Astro
 ```
 
-- **Components take props and don't fetch**, so every one renders in Storybook without a database.
+- **Components take props and don't fetch**, so every one renders in Storybook without a database. ESLint enforces this, and keeps Astro and Netlify out of `content`, `lib` and `scripts`.
 - **Stories are the component tests.** Put assertions in a story's `play` function. `test:storybook` runs them in Chromium with accessibility checks, and CI blocks on failures.
 - **`smoke/run.sh` requests every page** of the built site from a seeded local database. CI runs it. A new route fails it until you add the route to `smoke/pages.smoke.mjs`.
 - **Queries go through `payloadClient()`**, which can only find content and leaves out drafts. Collections with their own `status` field (polls, Top 11, Madness) still need a filter. ESLint rejects other ways to reach Payload.
@@ -22,6 +23,22 @@ src/lib/          Helpers with no Payload or Astro dependency
 2. Add components and stories to `src/components/<page>/`.
 3. Add the route to `src/pages/` and to `PORTED_ROUTES` in `src/lib/site.ts`, which switches links from PHP to this app.
 4. Compare it with PHP: `yarn workspace @ynotradio/site parity /concerts`. This checks text, links and images, and needs both sites on the same data.
+
+## What a big change touches
+
+| Change        | Rewrite                                                                                                                 | Keep                                                |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Redesign      | `components`, `layouts`, the CSS, and image sizes and date formats in `content`                                         | Queries, addresses, redirects                       |
+| Leave Astro   | `components`, `layouts`, `pages`, `middleware.ts`, `astro.config.mjs` and the Storybook setup                           | `content`, `lib`, `scripts`, the CSS                |
+| New host      | The adapter in `astro.config.mjs`, `netlify.toml`, the cache header in `lib/caching.ts`, the import in both smoke tests | Everything else                                     |
+| Leave Payload | The queries in `content` and `content/richText.ts`                                                                      | The types `content` exports, and all that uses them |
+
+Before a redesign:
+
+- **Copy the CSS out of `src/style/`** if PHP is still running, because PHP uses the same files.
+- **Check the custom pages.** Their HTML is stored in Payload, and much of it has tables, `<center>` and inline styles made for the current design. Write new pages as rich text, which has no styling of its own.
+
+In every case, `smoke/run.sh` should pass again without changing the addresses or text it looks for, unless you meant to change them.
 
 ## Environment
 
